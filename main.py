@@ -1,862 +1,1023 @@
 # ============================================================
-# LOGIN-BASED STUDENT ACCESS AND DATA MANAGEMENT SYSTEM
-# MIDTERM PROJECT - CC 212 DISCRETE STRUCTURES
-# ============================================================
+# LOGIC-BASED STUDENT ACCESS AND DATA MANAGEMENT SYSTEM
+# Discrete Structures Midterm Project
 #
-# DISCRETE STRUCTURES CONCEPTS USED:
-# 1. Propositional Logic
-# 2. Predicate Logic and Quantifiers
-# 3. Sets
-# 4. Relations
-# 5. Functions
+# Terminal-Based Application
+#
+# Concepts Used:
+# 1. Sets
+# 2. Relations
+# 3. Propositional Logic
+# 4. Predicate Logic
+# 5. Boolean Expressions
 # 6. Matrices
-# 7. Number Theory / Modular Arithmetic
-# 8. Proof by Direct Reasoning
+# 7. Number Theory (Modular Arithmetic)
+# ============================================================
+
+
+# ============================================================
+# SETS
 #
+# Sets are used to classify the different users
+# and available facilities in the system.
 # ============================================================
 
-
-# ============================================================
-# 1. DATA
-# ============================================================
-
-users = {
-    "admin": {
-        "name": "System Administrator",
-        "password": "admin123",
-        "id": "ADMIN001",
-        "role": "Admin"
-    },
-
-    "student1": {
-        "name": "Juan Dela Cruz",
-        "password": "student123",
-        "id": "2026001",
-        "role": "Student"
-    },
-
-    "staff1": {
-        "name": "Maria Santos",
-        "password": "staff123",
-        "id": "STAFF001",
-        "role": "Staff"
-    }
+USER_TYPES = {
+    "Student",
+    "Faculty",
+    "Staff",
+    "Visitor",
+    "Authorized User",
+    "Restricted User"
 }
 
 
-# ============================================================
-# 2. SETS
-# ============================================================
-
-# Set of possible roles
-ROLES = {"Admin", "Staff", "Student"}
-
-# Set of facilities
 FACILITIES = {
-    "Computer Laboratory",
     "Library",
+    "Computer Laboratory",
     "Faculty Room",
-    "Server Room",
-    "Student Lounge"
-}
-
-# Sets classify which roles are allowed in each facility.
-AUTHORIZED_ROLES = {
-    "Computer Laboratory": {"Admin", "Staff", "Student"},
-    "Library": {"Admin", "Staff", "Student"},
-    "Faculty Room": {"Admin", "Staff"},
-    "Server Room": {"Admin"},
-    "Student Lounge": {"Admin", "Staff", "Student"}
+    "Registrar Office",
+    "Research Room"
 }
 
 
 # ============================================================
-# 3. RELATION
-# ============================================================
+# RELATION
 #
-# A relation is represented using ordered pairs:
-#
-# (role, facility)
+# ACCESS_RELATION represents the relationship between
+# user types and facilities.
 #
 # Example:
 # ("Student", "Library")
 #
-# means a Student is related to the Library because the
-# Student is allowed to access it.
+# This means:
+# Student is related to Library through an allowed
+# access relationship.
 # ============================================================
 
-ACCESS_RELATION = set()
+ACCESS_RELATION = {
 
-for facility, allowed_roles in AUTHORIZED_ROLES.items():
+    # Student permissions
+    ("Student", "Library"),
+    ("Student", "Computer Laboratory"),
 
-    for role in allowed_roles:
-        ACCESS_RELATION.add((role, facility))
+    # Faculty permissions
+    ("Faculty", "Library"),
+    ("Faculty", "Computer Laboratory"),
+    ("Faculty", "Faculty Room"),
+    ("Faculty", "Registrar Office"),
+    ("Faculty", "Research Room"),
 
+    # Staff permissions
+    ("Staff", "Library"),
+    ("Staff", "Registrar Office"),
 
-# ============================================================
-# 4. FUNCTIONS
-# ============================================================
-#
-# A function maps one input to one output.
-#
-# user -> role
-# facility -> matrix column
-# ============================================================
+    # Visitor permissions
+    ("Visitor", "Library"),
 
-def get_user_role(username):
-    return users[username]["role"]
+    # Authorized User permissions
+    ("Authorized User", "Library"),
+    ("Authorized User", "Computer Laboratory"),
+    ("Authorized User", "Research Room")
 
-
-FACILITY_INDEX = {
-    "Computer Laboratory": 0,
-    "Library": 1,
-    "Faculty Room": 2,
-    "Server Room": 3,
-    "Student Lounge": 4
+    # Restricted User has no access permissions
 }
 
 
 # ============================================================
-# 5. NUMBER THEORY
-# ============================================================
+# ACCESS MATRIX
 #
-# Modular arithmetic is used here as a simple checksum.
+# Matrix representation of access permissions.
 #
-# This is NOT intended to replace real password security.
-# It demonstrates the use of modulo (%) from number theory.
-# ============================================================
-
-def modular_checksum(text):
-    total = 0
-
-    for character in text:
-        total += ord(character)
-
-    return total % 97
-
-
-# ============================================================
-# 6. PROPOSITIONAL LOGIC
-# ============================================================
+# 1 = Access Allowed
+# 0 = Access Denied
 #
-# Access rule:
-#
-# P = user exists
-# Q = password is correct
-# R = user's role is authorized
-#
-# Access is granted when:
-#
-# P AND Q AND R
-#
+# The matrix represents the same access permissions
+# found in ACCESS_RELATION.
 # ============================================================
 
-def login_logic(username, password):
+ACCESS_MATRIX = {
 
-    P = username in users
+    "Student": {
+        "Library": 1,
+        "Computer Laboratory": 1,
+        "Faculty Room": 0,
+        "Registrar Office": 0,
+        "Research Room": 0
+    },
 
-    if not P:
-        return False
+    "Faculty": {
+        "Library": 1,
+        "Computer Laboratory": 1,
+        "Faculty Room": 1,
+        "Registrar Office": 1,
+        "Research Room": 1
+    },
 
-    Q = users[username]["password"] == password
+    "Staff": {
+        "Library": 1,
+        "Computer Laboratory": 0,
+        "Faculty Room": 0,
+        "Registrar Office": 1,
+        "Research Room": 0
+    },
 
-    R = users[username]["role"] in ROLES
+    "Visitor": {
+        "Library": 1,
+        "Computer Laboratory": 0,
+        "Faculty Room": 0,
+        "Registrar Office": 0,
+        "Research Room": 0
+    },
 
-    # P AND Q AND R
-    return P and Q and R
+    "Authorized User": {
+        "Library": 1,
+        "Computer Laboratory": 1,
+        "Faculty Room": 0,
+        "Registrar Office": 0,
+        "Research Room": 1
+    },
+
+    "Restricted User": {
+        "Library": 0,
+        "Computer Laboratory": 0,
+        "Faculty Room": 0,
+        "Registrar Office": 0,
+        "Research Room": 0
+    }
+}
 
 
 # ============================================================
-# 7. PREDICATE LOGIC / QUANTIFIERS
-# ============================================================
+# FACILITY NUMBERS
 #
-# EXISTS:
-# There exists at least one role that can access the facility.
-#
-# FOR ALL:
-# Every role in the authorization set is a valid role.
+# Used for the Number Theory feature.
+# Each facility has a numerical code.
 # ============================================================
 
-def exists_authorized_role(facility):
+FACILITY_CODES = {
+    "Library": 101,
+    "Computer Laboratory": 102,
+    "Faculty Room": 103,
+    "Registrar Office": 104,
+    "Research Room": 105
+}
 
-    allowed_roles = AUTHORIZED_ROLES[facility]
 
-    # EXISTS r such that r is allowed
-    return any(
-        role in allowed_roles
-        for role in ROLES
+# ============================================================
+# DATA MANAGEMENT
+#
+# Stores access records while the program is running.
+# ============================================================
+
+ACCESS_RECORDS = []
+
+
+# ============================================================
+# DISPLAY FUNCTIONS
+# ============================================================
+
+def print_line():
+    print("=" * 75)
+
+
+def print_small_line():
+    print("-" * 75)
+
+
+def print_title(text):
+
+    print()
+    print_line()
+    print(text.center(75))
+    print_line()
+
+
+def pause():
+    input("\nPress Enter to continue...")
+
+
+# ============================================================
+# DISPLAY SYSTEM INTRODUCTION
+# ============================================================
+
+def display_introduction():
+
+    print_title(
+        "LOGIC-BASED STUDENT ACCESS AND DATA MANAGEMENT SYSTEM"
+    )
+
+    print("Discrete Structures Midterm Project\n")
+
+    print("This program determines whether a user is allowed")
+    print("to access a facility using mathematical logic and")
+    print("discrete structures concepts.")
+
+    print("\nConcepts Demonstrated:")
+
+    print("  • Sets")
+    print("  • Relations")
+    print("  • Propositional Logic")
+    print("  • Predicate Logic")
+    print("  • Boolean Expressions")
+    print("  • Access Matrices")
+    print("  • Modular Arithmetic")
+
+
+# ============================================================
+# DISPLAY USER TYPES
+# ============================================================
+
+def display_user_types():
+
+    user_list = sorted(USER_TYPES)
+
+    print("\nUSER CLASSIFICATIONS")
+    print_small_line()
+
+    for number, user in enumerate(user_list, start=1):
+        print(f"[{number}] {user}")
+
+    return user_list
+
+
+# ============================================================
+# DISPLAY FACILITIES
+# ============================================================
+
+def display_facilities():
+
+    facility_list = sorted(FACILITIES)
+
+    print("\nAVAILABLE FACILITIES")
+    print_small_line()
+
+    for number, facility in enumerate(facility_list, start=1):
+        print(f"[{number}] {facility}")
+
+    return facility_list
+
+
+# ============================================================
+# MANUAL USER TYPE SELECTION
+# ============================================================
+
+def choose_user_type():
+
+    user_list = display_user_types()
+
+    while True:
+
+        try:
+
+            choice = int(
+                input("\nSelect User Classification: ")
+            )
+
+            if 1 <= choice <= len(user_list):
+                return user_list[choice - 1]
+
+            else:
+                print("Invalid selection.")
+
+        except ValueError:
+            print("Please enter a number.")
+
+
+# ============================================================
+# MANUAL FACILITY SELECTION
+# ============================================================
+
+def choose_facility():
+
+    facility_list = display_facilities()
+
+    while True:
+
+        try:
+
+            choice = int(
+                input("\nSelect Facility: ")
+            )
+
+            if 1 <= choice <= len(facility_list):
+                return facility_list[choice - 1]
+
+            else:
+                print("Invalid selection.")
+
+        except ValueError:
+            print("Please enter a number.")
+
+
+# ============================================================
+# PREDICATE LOGIC
+#
+# Predicate:
+#
+# A(x, y):
+# x is allowed to access y
+#
+# Example:
+#
+# A(Student, Library) = True
+# A(Student, Faculty Room) = False
+# ============================================================
+
+def access_predicate(user_type, facility):
+
+    return (user_type, facility) in ACCESS_RELATION
+
+
+# ============================================================
+# NUMBER THEORY
+#
+# Modular Arithmetic:
+#
+# Access Reference = Facility Code mod 10
+#
+# This creates a simple verification/reference number
+# for the selected facility.
+# ============================================================
+
+def calculate_reference_code(facility):
+
+    facility_code = FACILITY_CODES[facility]
+
+    reference_code = facility_code % 10
+
+    return facility_code, reference_code
+
+
+# ============================================================
+# ACCESS EVALUATION
+#
+# This is the main logic of the system.
+# ============================================================
+
+def evaluate_access():
+
+    print_title("MANUAL ACCESS EVALUATION")
+
+    print("Please enter the required information.\n")
+
+    name = input("Enter User Name: ").strip()
+
+    # Prevent empty name
+    while name == "":
+        print("Name cannot be empty.")
+        name = input("Enter User Name: ").strip()
+
+    # Manual classification
+    user_type = choose_user_type()
+
+    # Manual facility selection
+    facility = choose_facility()
+
+    print("\nMANUAL RECORD VERIFICATION")
+
+    verification = input(
+        "Is the user's record verified? (yes/no): "
+    ).strip().lower()
+
+    verified = verification == "yes"
+
+
+    # ========================================================
+    # PROPOSITIONAL LOGIC
+    #
+    # P = User classification is valid
+    # Q = Facility is valid
+    # R = User and facility have an access relation
+    # S = Access matrix allows permission
+    # T = User record is verified
+    # ========================================================
+
+    P = user_type in USER_TYPES
+
+    Q = facility in FACILITIES
+
+    R = (user_type, facility) in ACCESS_RELATION
+
+    S = ACCESS_MATRIX[user_type][facility] == 1
+
+    T = verified
+
+
+    # ========================================================
+    # BOOLEAN EXPRESSION
+    #
+    # ACCESS = P ∧ Q ∧ R ∧ S ∧ T
+    #
+    # In Python:
+    #
+    # ACCESS = P and Q and R and S and T
+    # ========================================================
+
+    access_result = P and Q and R and S and T
+
+
+    # ========================================================
+    # PREDICATE LOGIC
+    #
+    # A(user_type, facility)
+    # ========================================================
+
+    predicate_result = access_predicate(
+        user_type,
+        facility
     )
 
 
-def all_roles_are_valid(facility):
+    # ========================================================
+    # MATRIX VALUE
+    # ========================================================
 
-    allowed_roles = AUTHORIZED_ROLES[facility]
+    matrix_value = ACCESS_MATRIX[user_type][facility]
 
-    # FOR ALL r:
-    # if r belongs to the authorization set,
-    # r must belong to the set of valid roles.
-    return all(
-        role in ROLES
-        for role in allowed_roles
+
+    # ========================================================
+    # NUMBER THEORY
+    #
+    # Modular Arithmetic
+    # ========================================================
+
+    facility_code, reference_code = (
+        calculate_reference_code(facility)
+    )
+
+
+    # ========================================================
+    # STORE DATA RECORD
+    # ========================================================
+
+    record = {
+        "name": name,
+        "user_type": user_type,
+        "facility": facility,
+        "access_result": access_result,
+        "reference_code": reference_code
+    }
+
+    ACCESS_RECORDS.append(record)
+
+
+    # ========================================================
+    # DISPLAY RESULT
+    # ========================================================
+
+    display_access_result(
+        name,
+        user_type,
+        facility,
+        P,
+        Q,
+        R,
+        S,
+        T,
+        access_result,
+        predicate_result,
+        matrix_value,
+        facility_code,
+        reference_code
     )
 
 
 # ============================================================
-# 8. ACCESS CONTROL MATRIX
-# ============================================================
-#
-# Rows    = Roles
-# Columns = Facilities
-#
-# 1 = Access allowed
-# 0 = Access denied
-#
-#             Computer  Library  Faculty  Server  Lounge
-# Admin           1        1        1       1       1
-# Staff           1        1        1       0       1
-# Student         1        1        0       0       1
+# DISPLAY COMPLETE ACCESS RESULT
 # ============================================================
 
-ROLE_LIST = ["Admin", "Staff", "Student"]
+def display_access_result(
+    name,
+    user_type,
+    facility,
+    P,
+    Q,
+    R,
+    S,
+    T,
+    access_result,
+    predicate_result,
+    matrix_value,
+    facility_code,
+    reference_code
+):
 
-ACCESS_MATRIX = []
+    print_title("LOGICAL ACCESS DECISION")
 
-for role in ROLE_LIST:
+    print("ACCESS REQUEST INFORMATION")
+    print_small_line()
 
-    row = []
-
-    for facility in FACILITY_INDEX:
-
-        if (role, facility) in ACCESS_RELATION:
-            row.append(1)
-        else:
-            row.append(0)
-
-    ACCESS_MATRIX.append(row)
+    print(f"User Name          : {name}")
+    print(f"User Classification: {user_type}")
+    print(f"Requested Facility : {facility}")
 
 
-def display_matrix():
+    # ========================================================
+    # PROPOSITIONAL LOGIC DISPLAY
+    # ========================================================
 
-    facilities = list(FACILITY_INDEX.keys())
+    print("\n")
+    print("1. PROPOSITIONAL LOGIC")
+    print_small_line()
 
-    print("\n========== ACCESS CONTROL MATRIX ==========")
+    print(f"P = Valid User Classification : {P}")
+    print(f"Q = Valid Facility            : {Q}")
+    print(f"R = Access Relation Exists    : {R}")
+    print(f"S = Matrix Permission         : {S}")
+    print(f"T = Record Verified           : {T}")
+
+
+    # ========================================================
+    # BOOLEAN EXPRESSION DISPLAY
+    # ========================================================
+
+    print("\n")
+    print("2. BOOLEAN EXPRESSION")
+    print_small_line()
+
+    print("Formula:")
+
+    print("\nACCESS = P ∧ Q ∧ R ∧ S ∧ T")
+
+    print("\nSubstitution:")
 
     print(
-        f"{'Role':<12}",
-        end=""
+        f"ACCESS = {P} ∧ {Q} ∧ {R} ∧ {S} ∧ {T}"
     )
 
-    for facility in facilities:
-        print(f"{facility[:12]:<15}", end="")
+    print("\nBoolean Result:")
+
+    print(f"ACCESS = {access_result}")
+
+
+    # ========================================================
+    # PREDICATE LOGIC DISPLAY
+    # ========================================================
+
+    print("\n")
+    print("3. PREDICATE LOGIC")
+    print_small_line()
+
+    print("Predicate:")
+
+    print("\nA(x, y): x is allowed to access y")
+
+    print("\nSubstitution:")
+
+    print(
+        f"A({user_type}, {facility}) = {predicate_result}"
+    )
+
+
+    # ========================================================
+    # RELATION DISPLAY
+    # ========================================================
+
+    print("\n")
+    print("4. RELATION")
+    print_small_line()
+
+    ordered_pair = (
+        f"({user_type}, {facility})"
+    )
+
+    print(f"Ordered Pair: {ordered_pair}")
+
+    if R:
+        print(
+            f"{ordered_pair} ∈ ACCESS_RELATION"
+        )
+        print("Result: A valid access relationship exists.")
+
+    else:
+        print(
+            f"{ordered_pair} ∉ ACCESS_RELATION"
+        )
+        print("Result: No valid access relationship exists.")
+
+
+    # ========================================================
+    # MATRIX DISPLAY
+    # ========================================================
+
+    print("\n")
+    print("5. ACCESS MATRIX")
+    print_small_line()
+
+    print(
+        f"Matrix[{user_type}][{facility}] = {matrix_value}"
+    )
+
+    if matrix_value == 1:
+        print("Matrix Meaning: ACCESS ALLOWED")
+
+    else:
+        print("Matrix Meaning: ACCESS DENIED")
+
+
+    # ========================================================
+    # NUMBER THEORY DISPLAY
+    # ========================================================
+
+    print("\n")
+    print("6. NUMBER THEORY - MODULAR ARITHMETIC")
+    print_small_line()
+
+    print(f"Facility Numerical Code = {facility_code}")
+
+    print(
+        f"{facility_code} mod 10 = {reference_code}"
+    )
+
+    print(
+        f"Access Reference Code = {reference_code}"
+    )
+
+
+    # ========================================================
+    # FINAL DECISION
+    # ========================================================
+
+    print("\n")
+    print_line()
+
+    if access_result:
+
+        print(
+            "FINAL RESULT: ACCESS GRANTED".center(75)
+        )
+
+    else:
+
+        print(
+            "FINAL RESULT: ACCESS DENIED".center(75)
+        )
+
+    print_line()
+
+
+    # ========================================================
+    # LOGICAL EXPLANATION / PROOF
+    # ========================================================
+
+    print("\nLOGICAL EXPLANATION")
+    print_small_line()
+
+    if access_result:
+
+        print(
+            "All propositions P, Q, R, S, and T are TRUE."
+        )
+
+        print(
+            "Therefore:"
+        )
+
+        print(
+            "True ∧ True ∧ True ∧ True ∧ True = True"
+        )
+
+        print(
+            "\nSince all conditions are satisfied, "
+            "the user is granted access."
+        )
+
+        print(
+            "The relation and matrix also agree that "
+            "permission is allowed."
+        )
+
+    else:
+
+        print(
+            "The access decision is FALSE because at least "
+            "one condition is not satisfied."
+        )
+
+        print("\nFailed Condition(s):")
+
+        if not P:
+            print("- Invalid user classification")
+
+        if not Q:
+            print("- Invalid facility")
+
+        if not R:
+            print("- No access relation exists")
+
+        if not S:
+            print("- Access matrix denies permission")
+
+        if not T:
+            print("- User record was not verified")
+
+        print(
+            "\nIn Boolean conjunction, if at least one "
+            "proposition is FALSE:"
+        )
+
+        print(
+            "P ∧ Q ∧ R ∧ S ∧ T = False"
+        )
+
+        print(
+            "\nTherefore, access is denied."
+        )
+
+
+# ============================================================
+# VIEW SETS
+# ============================================================
+
+def view_sets():
+
+    print_title("SETS USED IN THE SYSTEM")
+
+    print("SET A = USER TYPES")
+    print_small_line()
+
+    print("{")
+
+    for user in sorted(USER_TYPES):
+        print(f"   {user}")
+
+    print("}")
+
+    print("\n")
+
+    print("SET B = FACILITIES")
+    print_small_line()
+
+    print("{")
+
+    for facility in sorted(FACILITIES):
+        print(f"   {facility}")
+
+    print("}")
+
+
+# ============================================================
+# VIEW ACCESS RELATION
+# ============================================================
+
+def view_relation():
+
+    print_title("ACCESS RELATION")
+
+    print(
+        "The relation consists of ordered pairs (x, y)"
+    )
+
+    print(
+        "where x is a user classification and y is a facility."
+    )
 
     print()
 
-    print("-" * 85)
+    for user_type, facility in sorted(ACCESS_RELATION):
 
-    for i in range(len(ROLE_LIST)):
+        print(
+            f"({user_type}, {facility})"
+        )
 
-        print(f"{ROLE_LIST[i]:<12}", end="")
 
-        for value in ACCESS_MATRIX[i]:
-            print(f"{value:<15}", end="")
+# ============================================================
+# VIEW ACCESS MATRIX
+# ============================================================
+
+def view_matrix():
+
+    print_title("ACCESS PERMISSION MATRIX")
+
+    facility_list = sorted(FACILITIES)
+
+    print(
+        f"{'USER TYPE':<22}",
+        end=""
+    )
+
+    for facility in facility_list:
+        print(
+            f"{facility[:10]:<12}",
+            end=""
+        )
+
+    print()
+
+    print_small_line()
+
+    for user_type in sorted(USER_TYPES):
+
+        print(
+            f"{user_type:<22}",
+            end=""
+        )
+
+        for facility in facility_list:
+
+            value = ACCESS_MATRIX[user_type][facility]
+
+            print(
+                f"{value:<12}",
+                end=""
+            )
 
         print()
 
-
-# ============================================================
-# 9. CHECK ACCESS USING THE MATRIX
-# ============================================================
-
-def matrix_access_check(role, facility):
-
-    role_index = ROLE_LIST.index(role)
-    facility_index = FACILITY_INDEX[facility]
-
-    return ACCESS_MATRIX[role_index][facility_index] == 1
+    print("\n1 = Access Allowed")
+    print("0 = Access Denied")
 
 
 # ============================================================
-# 10. DIRECT PROOF / LOGICAL REASONING
-# ============================================================
-#
-# We prove the access rule by direct reasoning:
-#
-# If:
-#   1. The user exists
-#   2. The user is logged in
-#   3. The user's role is authorized
-#
-# Then:
-#   Access is granted.
-#
-# Otherwise:
-#   Access is denied.
+# VIEW ACCESS RECORDS
 # ============================================================
 
-def prove_access_rule(username, facility):
+def view_records():
 
-    role = get_user_role(username)
+    print_title("ACCESS DATA RECORDS")
 
-    user_exists = username in users
-    role_valid = role in ROLES
-    relation_exists = (role, facility) in ACCESS_RELATION
+    if len(ACCESS_RECORDS) == 0:
 
-    if user_exists and role_valid and relation_exists:
-        return True
+        print("No access records have been created.")
 
-    return False
-
-
-# ============================================================
-# 11. REGISTER USER
-# ============================================================
-
-def register():
-
-    print("\n========== USER REGISTRATION ==========")
-
-    username = input("Enter username: ").strip()
-
-    if username in users:
-        print("Username already exists.")
         return
 
-    name = input("Enter full name: ").strip()
-    password = input("Enter password: ").strip()
-    user_id = input("Enter student/staff ID: ").strip()
 
-    print("\nSelect role:")
-    print("1. Student")
-    print("2. Staff")
+    for number, record in enumerate(
+        ACCESS_RECORDS,
+        start=1
+    ):
 
-    choice = input("Enter choice: ")
+        print(f"\nRECORD #{number}")
 
-    if choice == "1":
-        role = "Student"
+        print_small_line()
 
-    elif choice == "2":
-        role = "Staff"
+        print(
+            f"Name        : {record['name']}"
+        )
 
-    else:
-        print("Invalid role.")
+        print(
+            f"Classification: {record['user_type']}"
+        )
+
+        print(
+            f"Facility    : {record['facility']}"
+        )
+
+        if record["access_result"]:
+
+            print(
+                "Decision    : ACCESS GRANTED"
+            )
+
+        else:
+
+            print(
+                "Decision    : ACCESS DENIED"
+            )
+
+        print(
+            f"Reference Code: {record['reference_code']}"
+        )
+
+
+# ============================================================
+# CLEAR RECORDS
+# ============================================================
+
+def clear_records():
+
+    if len(ACCESS_RECORDS) == 0:
+
+        print("\nThere are no records to clear.")
+
         return
 
-    users[username] = {
-        "name": name,
-        "password": password,
-        "id": user_id,
-        "role": role
-    }
-
-    checksum = modular_checksum(password)
-
-    print("\nRegistration successful!")
-    print("Password checksum:", checksum)
-
-
-# ============================================================
-# 12. LOGIN
-# ============================================================
-
-def login():
-
-    print("\n========== LOGIN ==========")
-
-    username = input("Username: ").strip()
-    password = input("Password: ").strip()
-
-    if login_logic(username, password):
-
-        print("\nLogin successful!")
-        print("Welcome,", users[username]["name"])
-        print("Role:", users[username]["role"])
-
-        return username
-
-    print("\nLogin failed.")
-    print("Invalid username or password.")
-
-    return None
-
-
-# ============================================================
-# 13. VIEW PROFILE
-# ============================================================
-
-def view_profile(username):
-
-    user = users[username]
-
-    print("\n========== MY PROFILE ==========")
-
-    print("Username :", username)
-    print("Name     :", user["name"])
-    print("ID       :", user["id"])
-    print("Role     :", user["role"])
-
-
-# ============================================================
-# 14. VIEW FACILITIES
-# ============================================================
-
-def view_facilities():
-
-    print("\n========== FACILITIES ==========")
-
-    for number, facility in enumerate(FACILITIES, start=1):
-
-        print(number, ".", facility)
-
-
-# ============================================================
-# 15. CHECK FACILITY ACCESS
-# ============================================================
-
-def check_facility_access(username):
-
-    role = get_user_role(username)
-
-    facility_list = list(FACILITY_INDEX.keys())
-
-    print("\n========== FACILITY ACCESS ==========")
-
-    for number, facility in enumerate(facility_list, start=1):
-        print(number, ".", facility)
-
-    try:
-        choice = int(input("\nChoose facility: "))
-
-        facility = facility_list[choice - 1]
-
-    except (ValueError, IndexError):
-
-        print("Invalid facility.")
-        return
-
-    # Predicate logic checks
-    exists = exists_authorized_role(facility)
-    valid = all_roles_are_valid(facility)
-
-    # Propositional logic
-    relation = (role, facility) in ACCESS_RELATION
-
-    # Matrix check
-    matrix_result = matrix_access_check(role, facility)
-
-    # Direct proof
-    proof = prove_access_rule(username, facility)
-
-    print("\n========== ACCESS RESULT ==========")
-
-    if exists and valid and relation and matrix_result and proof:
-
-        print("ACCESS GRANTED")
-        print("User :", users[username]["name"])
-        print("Role :", role)
-        print("Facility :", facility)
-
-    else:
-
-        print("ACCESS DENIED")
-        print("User :", users[username]["name"])
-        print("Role :", role)
-        print("Facility :", facility)
-
-
-# ============================================================
-# 16. SEARCH USERS
-# ============================================================
-
-def search_users():
-
-    print("\n========== SEARCH USERS ==========")
-
-    keyword = input(
-        "Search username, name, ID, or role: "
+    confirmation = input(
+        "\nAre you sure you want to clear all records? (yes/no): "
     ).lower()
 
-    found = False
+    if confirmation == "yes":
 
-    for username, user in users.items():
+        ACCESS_RECORDS.clear()
 
-        if (
-            keyword in username.lower()
-            or keyword in user["name"].lower()
-            or keyword in user["id"].lower()
-            or keyword in user["role"].lower()
-        ):
-
-            print("\nUsername :", username)
-            print("Name     :", user["name"])
-            print("ID       :", user["id"])
-            print("Role     :", user["role"])
-
-            found = True
-
-    if not found:
-        print("\nNo matching user found.")
-
-
-# ============================================================
-# 17. VIEW ALL USERS
-# ============================================================
-
-def view_all_users():
-
-    print("\n========== ALL USERS ==========")
-
-    for username, user in users.items():
-
-        print("--------------------------------")
-        print("Username :", username)
-        print("Name     :", user["name"])
-        print("ID       :", user["id"])
-        print("Role     :", user["role"])
-
-
-# ============================================================
-# 18. ADD USER - ADMIN
-# ============================================================
-
-def admin_add_user():
-
-    print("\n========== ADD USER ==========")
-
-    username = input("Username: ").strip()
-
-    if username in users:
-
-        print("Username already exists.")
-        return
-
-    name = input("Full name: ").strip()
-    password = input("Password: ").strip()
-    user_id = input("ID: ").strip()
-
-    print("\n1. Student")
-    print("2. Staff")
-
-    choice = input("Role: ")
-
-    if choice == "1":
-
-        role = "Student"
-
-    elif choice == "2":
-
-        role = "Staff"
+        print("\nAll access records have been cleared.")
 
     else:
 
-        print("Invalid role.")
-        return
-
-    users[username] = {
-        "name": name,
-        "password": password,
-        "id": user_id,
-        "role": role
-    }
-
-    print("User added successfully.")
+        print("\nOperation cancelled.")
 
 
 # ============================================================
-# 19. DELETE USER - ADMIN
-# ============================================================
-
-def delete_user():
-
-    print("\n========== DELETE USER ==========")
-
-    username = input("Username to delete: ").strip()
-
-    if username == "admin":
-
-        print("Administrator cannot be deleted.")
-        return
-
-    if username not in users:
-
-        print("User not found.")
-        return
-
-    del users[username]
-
-    print("User deleted successfully.")
-
-
-# ============================================================
-# 20. DISPLAY DISCRETE STRUCTURES CONCEPTS
-# ============================================================
-
-def show_project_concepts():
-
-    print("\n==============================================")
-    print("       DISCRETE STRUCTURES APPLICATION")
-    print("==============================================")
-
-    print("\nSETS")
-    print("Roles =", ROLES)
-    print("Facilities =", FACILITIES)
-
-    print("\nRELATION")
-    print("Sample role-facility relationships:")
-
-    for relation in sorted(ACCESS_RELATION):
-
-        print(relation)
-
-    print("\nFUNCTION")
-    print("User -> Role")
-
-    for username, user in users.items():
-
-        print(username, "->", user["role"])
-
-    print("\nPREDICATE / QUANTIFIERS")
-
-    for facility in FACILITY_INDEX:
-
-        print(
-            facility,
-            "-> EXISTS authorized role:",
-            exists_authorized_role(facility)
-        )
-
-        print(
-            "   FOR ALL listed roles valid:",
-            all_roles_are_valid(facility)
-        )
-
-    print("\nNUMBER THEORY")
-    print(
-        "Modular checksum example:",
-        modular_checksum("student123")
-    )
-
-    print("\nACCESS MATRIX")
-
-    display_matrix()
-
-    print("\nLOGIC")
-
-    print("Access rule:")
-    print(
-        "User Exists AND Role Valid AND "
-        "Role-Facility Relation Exists"
-    )
-
-    print("\nPROOF IDEA")
-
-    print(
-        "If all required conditions are true, "
-        "the system grants access."
-    )
-
-    print(
-        "If at least one required condition is false, "
-        "the system denies access."
-    )
-
-
-# ============================================================
-# 21. ADMIN MENU
-# ============================================================
-
-def admin_menu(username):
-
-    while True:
-
-        print("\n================================")
-        print("           ADMIN MENU")
-        print("================================")
-
-        print("1. View Profile")
-        print("2. View All Users")
-        print("3. Search Users")
-        print("4. Add User")
-        print("5. Delete User")
-        print("6. Check Facility Access")
-        print("7. View Access Matrix")
-        print("8. View Discrete Structures Concepts")
-        print("9. Logout")
-
-        choice = input("\nEnter choice: ")
-
-        if choice == "1":
-            view_profile(username)
-
-        elif choice == "2":
-            view_all_users()
-
-        elif choice == "3":
-            search_users()
-
-        elif choice == "4":
-            admin_add_user()
-
-        elif choice == "5":
-            delete_user()
-
-        elif choice == "6":
-            check_facility_access(username)
-
-        elif choice == "7":
-            display_matrix()
-
-        elif choice == "8":
-            show_project_concepts()
-
-        elif choice == "9":
-            print("Logging out...")
-            break
-
-        else:
-            print("Invalid choice.")
-
-
-# ============================================================
-# 22. STAFF MENU
-# ============================================================
-
-def staff_menu(username):
-
-    while True:
-
-        print("\n================================")
-        print("           STAFF MENU")
-        print("================================")
-
-        print("1. View Profile")
-        print("2. View Facilities")
-        print("3. Check Facility Access")
-        print("4. Search Users")
-        print("5. View Access Matrix")
-        print("6. View Discrete Structures Concepts")
-        print("7. Logout")
-
-        choice = input("\nEnter choice: ")
-
-        if choice == "1":
-            view_profile(username)
-
-        elif choice == "2":
-            view_facilities()
-
-        elif choice == "3":
-            check_facility_access(username)
-
-        elif choice == "4":
-            search_users()
-
-        elif choice == "5":
-            display_matrix()
-
-        elif choice == "6":
-            show_project_concepts()
-
-        elif choice == "7":
-            print("Logging out...")
-            break
-
-        else:
-            print("Invalid choice.")
-
-
-# ============================================================
-# 23. STUDENT MENU
-# ============================================================
-
-def student_menu(username):
-
-    while True:
-
-        print("\n================================")
-        print("          STUDENT MENU")
-        print("================================")
-
-        print("1. View Profile")
-        print("2. View Facilities")
-        print("3. Check Facility Access")
-        print("4. View Discrete Structures Concepts")
-        print("5. Logout")
-
-        choice = input("\nEnter choice: ")
-
-        if choice == "1":
-            view_profile(username)
-
-        elif choice == "2":
-            view_facilities()
-
-        elif choice == "3":
-            check_facility_access(username)
-
-        elif choice == "4":
-            show_project_concepts()
-
-        elif choice == "5":
-            print("Logging out...")
-            break
-
-        else:
-            print("Invalid choice.")
-
-
-# ============================================================
-# 24. MAIN PROGRAM
+# MAIN MENU
 # ============================================================
 
 def main():
 
     while True:
 
-        print("\n")
-        print("==============================================")
-        print(" LOGIN-BASED STUDENT ACCESS AND")
-        print(" DATA MANAGEMENT SYSTEM")
-        print("==============================================")
+        print_title(
+            "LOGIC-BASED STUDENT ACCESS AND DATA MANAGEMENT SYSTEM"
+        )
 
-        print("1. Register")
-        print("2. Login")
-        print("3. Exit")
+        print("MAIN MENU\n")
 
-        choice = input("\nEnter choice: ")
+        print("[1] Evaluate Access Request")
+
+        print("[2] View Sets")
+
+        print("[3] View Access Relation")
+
+        print("[4] View Access Matrix")
+
+        print("[5] View Access Records")
+
+        print("[6] Clear Access Records")
+
+        print("[7] Exit")
+
+        print()
+
+        choice = input(
+            "Select an option: "
+        )
+
+
+        # ====================================================
+        # MENU OPTIONS
+        # ====================================================
 
         if choice == "1":
 
-            register()
+            evaluate_access()
+
+            pause()
+
 
         elif choice == "2":
 
-            username = login()
+            view_sets()
 
-            if username is not None:
+            pause()
 
-                role = get_user_role(username)
-
-                if role == "Admin":
-                    admin_menu(username)
-
-                elif role == "Staff":
-                    staff_menu(username)
-
-                elif role == "Student":
-                    student_menu(username)
 
         elif choice == "3":
 
-            print("\nThank you for using the system!")
+            view_relation()
+
+            pause()
+
+
+        elif choice == "4":
+
+            view_matrix()
+
+            pause()
+
+
+        elif choice == "5":
+
+            view_records()
+
+            pause()
+
+
+        elif choice == "6":
+
+            clear_records()
+
+            pause()
+
+
+        elif choice == "7":
+
+            print_title("PROGRAM TERMINATED")
+
+            print(
+                "Thank you for using the Logic-Based Student "
+                "Access and Data Management System."
+            )
+
             break
+
 
         else:
 
-            print("Invalid choice.")
+            print(
+                "\nInvalid option. Please select from 1 to 7."
+            )
+
+            pause()
 
 
 # ============================================================
-# START PROGRAM
+# PROGRAM START
 # ============================================================
 
-main()
+if __name__ == "__main__":
+    display_introduction()
+
+    pause()
+
+    main()
