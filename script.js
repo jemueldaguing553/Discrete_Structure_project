@@ -1,349 +1,486 @@
-// =========================================================
-// LOGIN / REGISTER SWITCH
-// =========================================================
+const accessForm = document.getElementById("accessForm");
 
-function showRegister() {
+const emptyResult = document.getElementById("emptyResult");
+const resultContent = document.getElementById("resultContent");
 
-    const login = document.getElementById("loginForm");
-    const register = document.getElementById("registerForm");
+const decisionBox = document.getElementById("decisionBox");
+const decisionIcon = document.getElementById("decisionIcon");
+const decisionText = document.getElementById("decisionText");
 
-    if (login && register) {
-        login.classList.remove("active");
-        register.classList.add("active");
-    }
-}
+const logicValues = document.getElementById("logicValues");
 
+const predicateResult =
+    document.getElementById("predicateResult");
 
-function showLogin() {
+const matrixResult =
+    document.getElementById("matrixResult");
 
-    const login = document.getElementById("loginForm");
-    const register = document.getElementById("registerForm");
+const numberTheory =
+    document.getElementById("numberTheory");
 
-    if (login && register) {
-        register.classList.remove("active");
-        login.classList.add("active");
-    }
-}
+const proofBox =
+    document.getElementById("proofBox");
 
+const historyList =
+    document.getElementById("historyList");
 
-// =========================================================
-// DASHBOARD NAVIGATION
-// =========================================================
-
-function showSection(sectionId) {
-
-    const sections =
-        document.querySelectorAll(".content-section");
-
-    const navItems =
-        document.querySelectorAll(".nav-item");
+const clearRecords =
+    document.getElementById("clearRecords");
 
 
-    sections.forEach(function(section) {
+// ============================================================
+// FORM SUBMISSION
+// ============================================================
 
-        section.classList.remove("active");
+accessForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+
+    const name =
+        document.getElementById("name").value;
+
+    const userType =
+        document.getElementById("userType").value;
+
+    const facility =
+        document.getElementById("facility").value;
+
+    const verified =
+        document.getElementById("verified").checked;
+
+
+    const response = await fetch("/evaluate", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+            name: name,
+
+            user_type: userType,
+
+            facility: facility,
+
+            verified: verified
+
+        })
 
     });
 
 
-    navItems.forEach(function(item) {
-
-        item.classList.remove("active");
-
-    });
+    const data = await response.json();
 
 
-    const selectedSection =
-        document.getElementById(sectionId);
+    if (data.error) {
 
+        alert(data.error);
 
-    if (selectedSection) {
-
-        selectedSection.classList.add("active");
+        return;
 
     }
 
 
-    event.currentTarget.classList.add("active");
+    displayResult(data);
+
+    loadRecords();
+
+});
 
 
-    // Change page title
+// ============================================================
+// DISPLAY RESULT
+// ============================================================
 
-    const pageTitle =
-        document.getElementById("pageTitle");
-
-
-    if (pageTitle) {
-
-        const titles = {
-
-            dashboard: "Dashboard",
-
-            profile: "My Profile",
-
-            facilities: "Facilities",
-
-            access: "Facility Access",
-
-            matrix: "Access Control Matrix",
-
-            users: "User Management",
-
-            search: "Search Users",
-
-            concepts: "Discrete Structures"
-
-        };
+function displayResult(data) {
 
 
-        pageTitle.textContent =
-            titles[sectionId] || "Dashboard";
+    emptyResult.classList.add("hidden");
+
+    resultContent.classList.remove("hidden");
+
+
+    // ========================================================
+    // FINAL DECISION
+    // ========================================================
+
+    if (data.access_result) {
+
+        decisionBox.classList.remove("denied");
+
+        decisionIcon.textContent = "✓";
+
+        decisionText.textContent =
+            "ACCESS GRANTED";
 
     }
 
-}
+    else {
 
+        decisionBox.classList.add("denied");
 
-// =========================================================
-// ACCESS CHECK
-// =========================================================
+        decisionIcon.textContent = "✕";
 
-document.addEventListener(
-    "DOMContentLoaded",
-    function() {
-
-        const accessForm =
-            document.getElementById("accessForm");
-
-
-        if (accessForm) {
-
-            accessForm.addEventListener(
-                "submit",
-                function(event) {
-
-                    event.preventDefault();
-
-
-                    const formData =
-                        new FormData(accessForm);
-
-
-                    fetch("/check-access", {
-
-                        method: "POST",
-
-                        body: formData
-
-                    })
-
-                    .then(response => response.json())
-
-                    .then(data => {
-
-                        const result =
-                            document.getElementById(
-                                "accessResult"
-                            );
-
-
-                        if (data.success) {
-
-                            result.innerHTML = `
-
-                                <div class="result-granted">
-
-                                    <h3>
-                                        <i class="fa-solid fa-circle-check"></i>
-                                        ${data.message}
-                                    </h3>
-
-                                    <p>
-                                        <strong>User:</strong>
-                                        ${data.user}
-                                    </p>
-
-                                    <p>
-                                        <strong>Role:</strong>
-                                        ${data.role}
-                                    </p>
-
-                                    <p>
-                                        <strong>Facility:</strong>
-                                        ${data.facility}
-                                    </p>
-
-                                    <div class="logic-results">
-
-                                        <p>
-                                            EXISTS authorized role:
-                                            ${data.exists ? "True" : "False"}
-                                        </p>
-
-                                        <p>
-                                            All roles valid:
-                                            ${data.valid ? "True" : "False"}
-                                        </p>
-
-                                        <p>
-                                            Relation exists:
-                                            ${data.relation ? "True" : "False"}
-                                        </p>
-
-                                        <p>
-                                            Matrix access:
-                                            ${data.matrix ? "True" : "False"}
-                                        </p>
-
-                                        <p>
-                                            Direct proof:
-                                            ${data.proof ? "True" : "False"}
-                                        </p>
-
-                                    </div>
-
-                                </div>
-
-                            `;
-
-                        }
-
-                        else {
-
-                            result.innerHTML = `
-
-                                <div class="result-denied">
-
-                                    <h3>
-                                        <i class="fa-solid fa-circle-xmark"></i>
-                                        ${data.message}
-                                    </h3>
-
-                                    <p>
-                                        Facility:
-                                        ${data.facility || ""}
-                                    </p>
-
-                                </div>
-
-                            `;
-
-                        }
-
-                    })
-
-                    .catch(error => {
-
-                        console.error(error);
-
-                    });
-
-                }
-            );
-
-        }
+        decisionText.textContent =
+            "ACCESS DENIED";
 
     }
-);
 
 
-// =========================================================
-// SEARCH USERS
-// =========================================================
+    // ========================================================
+    // PROPOSITIONAL LOGIC
+    // ========================================================
 
-function searchUsers() {
-
-    const input =
-        document.getElementById("userSearch");
-
-    const filter =
-        input.value.toLowerCase();
-
-    const table =
-        document.getElementById("searchTable");
-
-    if (!table) return;
+    logicValues.innerHTML = "";
 
 
-    const rows =
-        table.querySelectorAll("tbody tr");
+    const propositions = [
+
+        ["P: Valid User Type", data.P],
+
+        ["Q: Valid Facility", data.Q],
+
+        ["R: Access Relation", data.R],
+
+        ["S: Matrix Permission", data.S],
+
+        ["T: Record Verified", data.T]
+
+    ];
 
 
-    rows.forEach(function(row) {
+    propositions.forEach(function(item) {
 
-        const text =
-            row.textContent.toLowerCase();
+        const badge =
+            document.createElement("div");
 
 
-        if (text.includes(filter)) {
+        badge.classList.add("logic-badge");
 
-            row.style.display = "";
+
+        if (item[1]) {
+
+            badge.classList.add("logic-true");
+
+            badge.textContent =
+                item[0] + " = TRUE";
 
         }
 
         else {
 
-            row.style.display = "none";
+            badge.classList.add("logic-false");
+
+            badge.textContent =
+                item[0] + " = FALSE";
 
         }
+
+
+        logicValues.appendChild(badge);
+
+    });
+
+
+    // ========================================================
+    // PREDICATE LOGIC
+    // ========================================================
+
+    predicateResult.innerHTML = `
+
+        <strong>A(x, y):</strong>
+        x is allowed to access y
+
+        <br><br>
+
+        <strong>
+        A(${data.user_type}, ${data.facility})
+        </strong>
+
+        =
+
+        <strong>
+        ${data.predicate_result}
+        </strong>
+
+    `;
+
+
+    // ========================================================
+    // ACCESS MATRIX
+    // ========================================================
+
+    matrixResult.innerHTML = `
+
+        Matrix Value = ${data.matrix_value}
+
+        <br>
+
+        <small>
+
+        ${data.matrix_value === 1
+            ? "1 = ACCESS ALLOWED"
+            : "0 = ACCESS DENIED"}
+
+        </small>
+
+    `;
+
+
+    // ========================================================
+    // NUMBER THEORY
+    // ========================================================
+
+    numberTheory.innerHTML = `
+
+        Facility Code:
+        <strong>${data.facility_code}</strong>
+
+        <br>
+
+        ${data.facility_code} mod 10
+
+        =
+
+        <strong>${data.reference_code}</strong>
+
+        <br><br>
+
+        Access Reference Code:
+        <strong>${data.reference_code}</strong>
+
+    `;
+
+
+    // ========================================================
+    // LOGICAL EXPLANATION
+    // ========================================================
+
+    if (data.access_result) {
+
+        proofBox.innerHTML = `
+
+            <h3>Logical Explanation</h3>
+
+            <p>
+
+            All propositions P, Q, R, S, and T are TRUE.
+
+            <br><br>
+
+            Therefore:
+
+            <br>
+
+            <strong>
+            True ∧ True ∧ True ∧ True ∧ True = True
+            </strong>
+
+            <br><br>
+
+            Since all conditions are satisfied,
+            access is granted.
+
+            </p>
+
+        `;
+
+    }
+
+    else {
+
+        let failedList = "";
+
+
+        data.failed_conditions.forEach(function(condition) {
+
+            failedList += `<li>${condition}</li>`;
+
+        });
+
+
+        proofBox.innerHTML = `
+
+            <h3>Logical Explanation</h3>
+
+            <p>
+
+            Access was denied because one or more
+            logical conditions are FALSE.
+
+            </p>
+
+            <br>
+
+            <ul>
+
+                ${failedList}
+
+            </ul>
+
+            <br>
+
+            <strong>
+
+            Since at least one proposition is FALSE:
+
+            <br>
+
+            P ∧ Q ∧ R ∧ S ∧ T = FALSE
+
+            </strong>
+
+        `;
+
+    }
+
+
+    // Scroll to result
+
+    resultContent.scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "center"
 
     });
 
 }
 
 
-// =========================================================
-// ADD USER MODAL
-// =========================================================
+// ============================================================
+// LOAD RECORDS
+// ============================================================
 
-function openAddUser() {
+async function loadRecords() {
 
-    const modal =
-        document.getElementById("addUserModal");
+    const response =
+        await fetch("/records");
+
+    const records =
+        await response.json();
 
 
-    if (modal) {
+    historyList.innerHTML = "";
 
-        modal.classList.add("active");
+
+    if (records.length === 0) {
+
+        historyList.innerHTML = `
+
+            <div class="no-history">
+
+                No access records yet.
+
+            </div>
+
+        `;
+
+        return;
 
     }
+
+
+    records.forEach(function(record, index) {
+
+        const item =
+            document.createElement("div");
+
+
+        item.classList.add("history-item");
+
+
+        const result =
+            record.access_result
+                ? "ACCESS GRANTED"
+                : "ACCESS DENIED";
+
+
+        item.innerHTML = `
+
+            <strong>
+                #${index + 1}
+            </strong>
+
+            <br>
+
+            Name:
+            ${record.name}
+
+            <br>
+
+            User Type:
+            ${record.user_type}
+
+            <br>
+
+            Facility:
+            ${record.facility}
+
+            <br>
+
+            Decision:
+            <strong>
+                ${result}
+            </strong>
+
+            <br>
+
+            Reference Code:
+            ${record.reference_code}
+
+        `;
+
+
+        historyList.appendChild(item);
+
+    });
 
 }
 
 
-function closeAddUser() {
+// ============================================================
+// CLEAR RECORDS
+// ============================================================
 
-    const modal =
-        document.getElementById("addUserModal");
-
-
-    if (modal) {
-
-        modal.classList.remove("active");
-
-    }
-
-}
-
-
-// Close modal when clicking outside
-
-window.addEventListener(
+clearRecords.addEventListener(
     "click",
-    function(event) {
-
-        const modal =
-            document.getElementById("addUserModal");
+    async function() {
 
 
-        if (
-            modal &&
-            event.target === modal
-        ) {
+        const confirmClear =
+            confirm(
+                "Are you sure you want to clear all access records?"
+            );
 
-            modal.classList.remove("active");
+
+        if (!confirmClear) {
+
+            return;
 
         }
 
+
+        await fetch(
+            "/clear-records",
+            {
+                method: "POST"
+            }
+        );
+
+
+        loadRecords();
+
     }
 );
+
+
+// ============================================================
+// LOAD HISTORY WHEN PAGE OPENS
+// ============================================================
+
+loadRecords();
