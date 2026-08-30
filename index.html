@@ -11,18 +11,12 @@
     >
 
     <title>
-        Student Access & Data Management System
+        Logic-Based Student Access System
     </title>
 
     <link
         rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}"
-    >
-
-    <!-- Font Awesome Icons -->
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        href="{{ url_for('static', filename='style.css') }}"
     >
 
 </head>
@@ -31,235 +25,85 @@
 <body>
 
 
-{% if not logged_in %}
+<div class="page-wrapper">
 
-<!-- =====================================================
-     LOGIN / REGISTER PAGE
-===================================================== -->
 
-<div class="auth-page">
+    <!-- ==================================================
+         HEADER
+    =================================================== -->
 
-    <div class="auth-left">
+    <header class="header">
 
-        <div class="brand">
-
-            <div class="logo">
-                <i class="fa-solid fa-graduation-cap"></i>
-            </div>
-
-            <div>
-                <h1>StudentAccess</h1>
-                <p>Secure Academic Management System</p>
-            </div>
-
+        <div class="header-icon">
+            ∑
         </div>
 
+        <div>
 
-        <div class="hero-content">
-
-            <span class="system-tag">
-                SECURE STUDENT PLATFORM
-            </span>
-
-            <h2>
-                Student Access &
-                <br>
-                Data Management
-                <span>Made Simple.</span>
-            </h2>
+            <h1>
+                Logic-Based Student Access
+            </h1>
 
             <p>
-                A centralized system for managing student access,
-                user information, facilities, and role-based
-                permissions.
+                AND DATA MANAGEMENT SYSTEM
             </p>
 
-
-            <div class="feature-list">
-
-                <div class="feature">
-
-                    <i class="fa-solid fa-shield-halved"></i>
-
-                    <div>
-                        <h4>Secure Access</h4>
-                        <p>
-                            Role-based authentication
-                            and authorization.
-                        </p>
-                    </div>
-
-                </div>
-
-
-                <div class="feature">
-
-                    <i class="fa-solid fa-database"></i>
-
-                    <div>
-                        <h4>Data Management</h4>
-                        <p>
-                            Manage users and student information.
-                        </p>
-                    </div>
-
-                </div>
-
-
-                <div class="feature">
-
-                    <i class="fa-solid fa-building-columns"></i>
-
-                    <div>
-                        <h4>Facility Access</h4>
-                        <p>
-                            Logical access control for facilities.
-                        </p>
-                    </div>
-
-                </div>
-
-            </div>
-
         </div>
 
-
-        <div class="academic-decoration">
-            <i class="fa-solid fa-book"></i>
-            <i class="fa-solid fa-atom"></i>
-            <i class="fa-solid fa-code"></i>
-        </div>
-
-    </div>
+    </header>
 
 
+    <!-- ==================================================
+         INTRODUCTION
+    =================================================== -->
 
-    <!-- AUTH CARD -->
+    <section class="intro-card">
 
-    <div class="auth-right">
+        <span class="label">
+            DISCRETE STRUCTURES PROJECT
+        </span>
 
-        <div class="auth-container">
+        <h2>
+            Manual Access Evaluation System
+        </h2>
 
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
+        <p>
+            This system evaluates facility access using
+            propositional logic, predicate logic, sets,
+            relations, Boolean expressions, matrices,
+            and modular arithmetic.
+        </p>
 
-                    {% for category, message in messages %}
-
-                        <div class="alert {{ category }}">
-                            {{ message }}
-                        </div>
-
-                    {% endfor %}
-
-                {% endif %}
-            {% endwith %}
+    </section>
 
 
-            <!-- LOGIN -->
+    <!-- ==================================================
+         MAIN SYSTEM
+    =================================================== -->
 
-            <div id="loginForm" class="form-panel active">
+    <main class="main-container">
 
-                <div class="form-header">
 
-                    <h2>Welcome Back</h2>
+        <!-- ==============================================
+             ACCESS FORM
+        =============================================== -->
 
-                    <p>
-                        Login to access your dashboard.
-                    </p>
+        <section class="access-card">
 
+            <div class="section-title">
+
+                <div class="number-circle">
+                    01
                 </div>
 
+                <div>
 
-                <form action="/login" method="POST">
-
-                    <div class="input-group">
-
-                        <label>
-                            Username
-                        </label>
-
-                        <div class="input-wrapper">
-
-                            <i class="fa-solid fa-user"></i>
-
-                            <input
-                                type="text"
-                                name="username"
-                                placeholder="Enter username"
-                                required
-                            >
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="input-group">
-
-                        <label>
-                            Password
-                        </label>
-
-                        <div class="input-wrapper">
-
-                            <i class="fa-solid fa-lock"></i>
-
-                            <input
-                                type="password"
-                                name="password"
-                                placeholder="Enter password"
-                                required
-                            >
-
-                        </div>
-
-                    </div>
-
-
-                    <button
-                        type="submit"
-                        class="primary-btn"
-                    >
-
-                        Login to System
-
-                        <i class="fa-solid fa-arrow-right"></i>
-
-                    </button>
-
-                </form>
-
-
-                <div class="switch-form">
-
-                    Don't have an account?
-
-                    <button onclick="showRegister()">
-                        Register here
-                    </button>
-
-                </div>
-
-
-                <div class="demo-box">
-
-                    <strong>
-                        Demo Accounts
-                    </strong>
+                    <h2>
+                        Manual Access Request
+                    </h2>
 
                     <p>
-                        Admin:
-                        <code>admin / admin123</code>
-                    </p>
-
-                    <p>
-                        Student:
-                        <code>student1 / student123</code>
-                    </p>
-
-                    <p>
-                        Staff:
-                        <code>staff1 / staff123</code>
+                        Enter user information
                     </p>
 
                 </div>
@@ -267,1100 +111,140 @@
             </div>
 
 
-
-            <!-- REGISTER -->
-
-            <div id="registerForm" class="form-panel">
-
-                <div class="form-header">
-
-                    <h2>Create Account</h2>
-
-                    <p>
-                        Register as a student or staff member.
-                    </p>
-
-                </div>
+            <form id="accessForm">
 
 
-                <form action="/register" method="POST">
+                <div class="form-grid">
+
+
+                    <!-- USER NAME -->
 
                     <div class="input-group">
 
                         <label>
-                            Username
+                            User Name
                         </label>
 
                         <input
                             type="text"
-                            name="username"
+                            id="name"
+                            placeholder="Enter user name"
                             required
                         >
 
                     </div>
 
 
-                    <div class="input-group">
-
-                        <label>
-                            Full Name
-                        </label>
-
-                        <input
-                            type="text"
-                            name="name"
-                            required
-                        >
-
-                    </div>
-
+                    <!-- USER TYPE -->
 
                     <div class="input-group">
 
                         <label>
-                            Password
+                            User Classification
                         </label>
 
-                        <input
-                            type="password"
-                            name="password"
-                            required
-                        >
+                        <select id="userType">
 
-                    </div>
+                            {% for user in user_types %}
 
-
-                    <div class="input-group">
-
-                        <label>
-                            Student / Staff ID
-                        </label>
-
-                        <input
-                            type="text"
-                            name="id"
-                            required
-                        >
-
-                    </div>
-
-
-                    <div class="input-group">
-
-                        <label>
-                            Role
-                        </label>
-
-                        <select name="role" required>
-
-                            <option value="">
-                                Select role
+                            <option value="{{ user }}">
+                                {{ user }}
                             </option>
 
-                            <option value="Student">
-                                Student
-                            </option>
-
-                            <option value="Staff">
-                                Staff
-                            </option>
+                            {% endfor %}
 
                         </select>
 
                     </div>
 
 
-                    <button
-                        type="submit"
-                        class="primary-btn"
-                    >
+                    <!-- FACILITY -->
 
-                        Create Account
+                    <div class="input-group">
 
-                    </button>
+                        <label>
+                            Requested Facility
+                        </label>
 
-                </form>
-
-
-                <div class="switch-form">
-
-                    Already have an account?
-
-                    <button onclick="showLogin()">
-                        Login
-                    </button>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-{% else %}
-
-
-<!-- =====================================================
-     DASHBOARD
-===================================================== -->
-
-<div class="dashboard-layout">
-
-
-    <!-- SIDEBAR -->
-
-    <aside class="sidebar">
-
-        <div class="sidebar-logo">
-
-            <div class="logo-icon">
-
-                <i class="fa-solid fa-graduation-cap"></i>
-
-            </div>
-
-            <div>
-
-                <h2>StudentAccess</h2>
-
-                <span>Management System</span>
-
-            </div>
-
-        </div>
-
-
-        <div class="user-card">
-
-            <div class="avatar">
-
-                {{ user.name[0] }}
-
-            </div>
-
-            <div>
-
-                <strong>
-                    {{ user.name }}
-                </strong>
-
-                <small>
-                    {{ user.role }}
-                </small>
-
-            </div>
-
-        </div>
-
-
-        <nav class="sidebar-menu">
-
-
-            <button
-                class="nav-item active"
-                onclick="showSection('dashboard')"
-            >
-
-                <i class="fa-solid fa-chart-pie"></i>
-
-                Dashboard
-
-            </button>
-
-
-            <button
-                class="nav-item"
-                onclick="showSection('profile')"
-            >
-
-                <i class="fa-solid fa-user"></i>
-
-                My Profile
-
-            </button>
-
-
-            {% if user.role in ["Admin", "Staff"] %}
-
-            <button
-                class="nav-item"
-                onclick="showSection('facilities')"
-            >
-
-                <i class="fa-solid fa-building"></i>
-
-                Facilities
-
-            </button>
-
-            {% endif %}
-
-
-            <button
-                class="nav-item"
-                onclick="showSection('access')"
-            >
-
-                <i class="fa-solid fa-shield-halved"></i>
-
-                Check Access
-
-            </button>
-
-
-            {% if user.role in ["Admin", "Staff"] %}
-
-            <button
-                class="nav-item"
-                onclick="showSection('matrix')"
-            >
-
-                <i class="fa-solid fa-table"></i>
-
-                Access Matrix
-
-            </button>
-
-            {% endif %}
-
-
-            {% if user.role == "Admin" %}
-
-            <button
-                class="nav-item"
-                onclick="showSection('users')"
-            >
-
-                <i class="fa-solid fa-users"></i>
-
-                User Management
-
-            </button>
-
-            {% endif %}
-
-
-            {% if user.role in ["Admin", "Staff"] %}
-
-            <button
-                class="nav-item"
-                onclick="showSection('search')"
-            >
-
-                <i class="fa-solid fa-magnifying-glass"></i>
-
-                Search Users
-
-            </button>
-
-            {% endif %}
-
-
-            <button
-                class="nav-item"
-                onclick="showSection('concepts')"
-            >
-
-                <i class="fa-solid fa-brain"></i>
-
-                Discrete Concepts
-
-            </button>
-
-        </nav>
-
-
-        <a
-            href="/logout"
-            class="logout-btn"
-        >
-
-            <i class="fa-solid fa-right-from-bracket"></i>
-
-            Logout
-
-        </a>
-
-    </aside>
-
-
-
-    <!-- MAIN CONTENT -->
-
-    <main class="main-content">
-
-
-        <!-- TOP BAR -->
-
-        <header class="topbar">
-
-            <div>
-
-                <p class="breadcrumb">
-                    Student Access System
-                </p>
-
-                <h1 id="pageTitle">
-                    Dashboard
-                </h1>
-
-            </div>
-
-
-            <div class="top-user">
-
-                <span class="status-dot"></span>
-
-                System Online
-
-            </div>
-
-        </header>
-
-
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-
-            {% if messages %}
-
-                {% for category, message in messages %}
-
-                    <div class="alert {{ category }}">
-
-                        {{ message }}
-
-                    </div>
-
-                {% endfor %}
-
-            {% endif %}
-
-        {% endwith %}
-
-
-
-        <!-- ======================================
-             DASHBOARD SECTION
-        ======================================= -->
-
-        <section
-            id="dashboard"
-            class="content-section active"
-        >
-
-            <div class="welcome-banner">
-
-                <div>
-
-                    <span>
-                        WELCOME BACK
-                    </span>
-
-                    <h2>
-                        Hello, {{ user.name }}!
-                    </h2>
-
-                    <p>
-                        Manage and monitor student access securely.
-                    </p>
-
-                </div>
-
-                <i class="fa-solid fa-graduation-cap"></i>
-
-            </div>
-
-
-            <div class="stats-grid">
-
-
-                <div class="stat-card">
-
-                    <div class="stat-icon users">
-
-                        <i class="fa-solid fa-users"></i>
-
-                    </div>
-
-                    <div>
-
-                        <p>Total Users</p>
-
-                        <h3>
-                            {{ users|length }}
-                        </h3>
-
-                    </div>
-
-                </div>
-
-
-                <div class="stat-card">
-
-                    <div class="stat-icon facility">
-
-                        <i class="fa-solid fa-building"></i>
-
-                    </div>
-
-                    <div>
-
-                        <p>Facilities</p>
-
-                        <h3>
-                            {{ facilities|length }}
-                        </h3>
-
-                    </div>
-
-                </div>
-
-
-                <div class="stat-card">
-
-                    <div class="stat-icon role">
-
-                        <i class="fa-solid fa-user-shield"></i>
-
-                    </div>
-
-                    <div>
-
-                        <p>Your Role</p>
-
-                        <h3>
-                            {{ user.role }}
-                        </h3>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div class="dashboard-grid">
-
-
-                <div class="panel">
-
-                    <div class="panel-header">
-
-                        <h3>
-                            Quick Access
-                        </h3>
-
-                    </div>
-
-
-                    <div class="quick-actions">
-
-                        <button onclick="showSection('profile')">
-
-                            <i class="fa-solid fa-user"></i>
-
-                            My Profile
-
-                        </button>
-
-
-                        <button onclick="showSection('access')">
-
-                            <i class="fa-solid fa-shield-halved"></i>
-
-                            Check Access
-
-                        </button>
-
-
-                        <button onclick="showSection('concepts')">
-
-                            <i class="fa-solid fa-brain"></i>
-
-                            Concepts
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                <div class="panel">
-
-                    <div class="panel-header">
-
-                        <h3>
-                            System Information
-                        </h3>
-
-                    </div>
-
-                    <div class="system-info">
-
-                        <p>
-
-                            <span>
-                                <i class="fa-solid fa-circle-check"></i>
-                            </span>
-
-                            Authentication System
-
-                        </p>
-
-                        <p>
-
-                            <span>
-                                <i class="fa-solid fa-circle-check"></i>
-                            </span>
-
-                            Role-Based Access Control
-
-                        </p>
-
-                        <p>
-
-                            <span>
-                                <i class="fa-solid fa-circle-check"></i>
-                            </span>
-
-                            Access Control Matrix
-
-                        </p>
-
-                        <p>
-
-                            <span>
-                                <i class="fa-solid fa-circle-check"></i>
-                            </span>
-
-                            Discrete Structures Logic
-
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-
-        <!-- ======================================
-             PROFILE
-        ======================================= -->
-
-        <section
-            id="profile"
-            class="content-section"
-        >
-
-            <div class="section-header">
-
-                <div>
-
-                    <h2>
-                        My Profile
-                    </h2>
-
-                    <p>
-                        Your account information
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="profile-card">
-
-                <div class="profile-avatar">
-
-                    {{ user.name[0] }}
-
-                </div>
-
-
-                <div class="profile-details">
-
-                    <h2>
-                        {{ user.name }}
-                    </h2>
-
-                    <span class="role-badge">
-                        {{ user.role }}
-                    </span>
-
-
-                    <div class="profile-grid">
-
-                        <div>
-
-                            <label>Username</label>
-
-                            <p>
-                                {{ username }}
-                            </p>
-
-                        </div>
-
-
-                        <div>
-
-                            <label>ID Number</label>
-
-                            <p>
-                                {{ user.id }}
-                            </p>
-
-                        </div>
-
-
-                        <div>
-
-                            <label>System Role</label>
-
-                            <p>
-                                {{ user.role }}
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-
-        <!-- ======================================
-             FACILITIES
-        ======================================= -->
-
-        <section
-            id="facilities"
-            class="content-section"
-        >
-
-            <div class="section-header">
-
-                <div>
-
-                    <h2>
-                        Facilities
-                    </h2>
-
-                    <p>
-                        Available facilities in the system
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="facility-grid">
-
-                {% for facility in facilities %}
-
-                <div class="facility-card">
-
-                    <div class="facility-icon">
-
-                        <i class="fa-solid fa-building"></i>
-
-                    </div>
-
-
-                    <h3>
-                        {{ facility }}
-                    </h3>
-
-
-                    <p>
-                        Authorized roles:
-                    </p>
-
-
-                    <div class="role-list">
-
-                        {% for role in authorized_roles[facility] %}
-
-                            <span>
-                                {{ role }}
-                            </span>
-
-                        {% endfor %}
-
-                    </div>
-
-                </div>
-
-                {% endfor %}
-
-            </div>
-
-        </section>
-
-
-
-        <!-- ======================================
-             CHECK ACCESS
-        ======================================= -->
-
-        <section
-            id="access"
-            class="content-section"
-        >
-
-            <div class="section-header">
-
-                <div>
-
-                    <h2>
-                        Facility Access Check
-                    </h2>
-
-                    <p>
-                        Verify your authorization using logic and matrices.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="access-check-card">
-
-                <div class="access-icon">
-
-                    <i class="fa-solid fa-shield-halved"></i>
-
-                </div>
-
-
-                <h3>
-                    Select a Facility
-                </h3>
-
-
-                <form id="accessForm">
-
-                    <select
-                        id="facility"
-                        name="facility"
-                        required
-                    >
-
-                        <option value="">
-                            Choose a facility
-                        </option>
-
-                        {% for facility in facilities %}
-
-                        <option value="{{ facility }}">
-
-                            {{ facility }}
-
-                        </option>
-
-                        {% endfor %}
-
-                    </select>
-
-
-                    <button
-                        type="submit"
-                        class="primary-btn"
-                    >
-
-                        Check My Access
-
-                    </button>
-
-                </form>
-
-
-                <div
-                    id="accessResult"
-                    class="access-result"
-                ></div>
-
-            </div>
-
-        </section>
-
-
-
-        <!-- ======================================
-             ACCESS MATRIX
-        ======================================= -->
-
-        <section
-            id="matrix"
-            class="content-section"
-        >
-
-            <div class="section-header">
-
-                <div>
-
-                    <h2>
-                        Access Control Matrix
-                    </h2>
-
-                    <p>
-                        Logical representation of role permissions.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="matrix-card">
-
-                <table>
-
-                    <thead>
-
-                        <tr>
-
-                            <th>
-                                Role
-                            </th>
+                        <select id="facility">
 
                             {% for facility in facilities %}
 
-                            <th>
+                            <option value="{{ facility }}">
                                 {{ facility }}
-                            </th>
+                            </option>
 
                             {% endfor %}
 
-                        </tr>
+                        </select>
 
-                    </thead>
+                    </div>
 
-
-                    <tbody>
-
-                        {% for role in roles %}
-
-                        <tr>
-
-                            <td class="role-name">
-
-                                {{ role }}
-
-                            </td>
-
-
-                            {% for value in matrix[loop.index0] %}
-
-                            <td>
-
-                                {% if value == 1 %}
-
-                                    <span class="access-yes">
-
-                                        <i class="fa-solid fa-check"></i>
-
-                                    </span>
-
-                                {% else %}
-
-                                    <span class="access-no">
-
-                                        <i class="fa-solid fa-xmark"></i>
-
-                                    </span>
-
-                                {% endif %}
-
-                            </td>
-
-                            {% endfor %}
-
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>
-
-
-
-        <!-- ======================================
-             USER MANAGEMENT - ADMIN
-        ======================================= -->
-
-        {% if user.role == "Admin" %}
-
-        <section
-            id="users"
-            class="content-section"
-        >
-
-            <div class="section-header">
-
-                <div>
-
-                    <h2>
-                        User Management
-                    </h2>
-
-                    <p>
-                        Add, view, and manage system users.
-                    </p>
 
                 </div>
 
 
+                <!-- VERIFICATION -->
+
+                <div class="verification-box">
+
+                    <label class="checkbox-label">
+
+                        <input
+                            type="checkbox"
+                            id="verified"
+                        >
+
+                        I confirm that the user record
+                        has been manually verified.
+
+                    </label>
+
+                </div>
+
+
+                <!-- BUTTON -->
+
                 <button
-                    class="primary-btn small"
-                    onclick="openAddUser()"
+                    type="submit"
+                    class="check-button"
                 >
 
-                    <i class="fa-solid fa-user-plus"></i>
+                    Evaluate Access
 
-                    Add User
+                    <span class="arrow">
+                        →
+                    </span>
 
                 </button>
 
-            </div>
 
-
-            <div class="table-card">
-
-                <table>
-
-                    <thead>
-
-                        <tr>
-
-                            <th>Username</th>
-
-                            <th>Name</th>
-
-                            <th>ID</th>
-
-                            <th>Role</th>
-
-                            <th>Action</th>
-
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-                        {% for uname, u in users.items() %}
-
-                        <tr>
-
-                            <td>
-                                {{ uname }}
-                            </td>
-
-                            <td>
-                                {{ u.name }}
-                            </td>
-
-                            <td>
-                                {{ u.id }}
-                            </td>
-
-                            <td>
-
-                                <span class="role-badge">
-
-                                    {{ u.role }}
-
-                                </span>
-
-                            </td>
-
-                            <td>
-
-                                {% if uname != "admin" %}
-
-                                <a
-                                    href="/delete-user/{{ uname }}"
-                                    class="delete-btn"
-                                    onclick="
-                                        return confirm(
-                                            'Delete this user?'
-                                        )
-                                    "
-                                >
-
-                                    <i class="fa-solid fa-trash"></i>
-
-                                </a>
-
-                                {% else %}
-
-                                <span class="protected">
-                                    Protected
-                                </span>
-
-                                {% endif %}
-
-                            </td>
-
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
+            </form>
 
         </section>
 
-        {% endif %}
+
+        <!-- ==============================================
+             RESULT PANEL
+        =============================================== -->
+
+        <section class="result-card">
 
 
+            <div class="section-title">
 
-        <!-- ======================================
-             SEARCH USERS
-        ======================================= -->
-
-        {% if user.role in ["Admin", "Staff"] %}
-
-        <section
-            id="search"
-            class="content-section"
-        >
-
-            <div class="section-header">
+                <div class="number-circle orange">
+                    02
+                </div>
 
                 <div>
 
                     <h2>
-                        Search Users
+                        Logical Decision
                     </h2>
 
                     <p>
-                        Search by username, name, ID, or role.
+                        System evaluation result
                     </p>
 
                 </div>
@@ -1368,182 +252,156 @@
             </div>
 
 
-            <div class="search-box">
+            <!-- EMPTY RESULT -->
 
-                <i class="fa-solid fa-magnifying-glass"></i>
+            <div
+                id="emptyResult"
+                class="empty-result"
+            >
 
-                <input
-                    type="text"
-                    id="userSearch"
-                    placeholder="Search users..."
-                    onkeyup="searchUsers()"
+                <div class="question-icon">
+                    ?
+                </div>
+
+                <h3>
+                    No Evaluation Yet
+                </h3>
+
+                <p>
+                    Submit an access request to view
+                    the logical evaluation.
+                </p>
+
+            </div>
+
+
+            <!-- RESULT CONTENT -->
+
+            <div
+                id="resultContent"
+                class="hidden"
+            >
+
+
+                <!-- FINAL DECISION -->
+
+                <div
+                    id="decisionBox"
+                    class="decision-box"
                 >
 
-            </div>
+                    <div id="decisionIcon">
+                        ✓
+                    </div>
 
+                    <div>
 
-            <div class="table-card">
+                        <span>
+                            FINAL LOGICAL DECISION
+                        </span>
 
-                <table id="searchTable">
+                        <h2 id="decisionText">
+                            ACCESS GRANTED
+                        </h2>
 
-                    <thead>
-
-                        <tr>
-
-                            <th>Username</th>
-
-                            <th>Name</th>
-
-                            <th>ID</th>
-
-                            <th>Role</th>
-
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-                        {% for uname, u in users.items() %}
-
-                        <tr>
-
-                            <td>{{ uname }}</td>
-
-                            <td>{{ u.name }}</td>
-
-                            <td>{{ u.id }}</td>
-
-                            <td>{{ u.role }}</td>
-
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>
-
-        {% endif %}
-
-
-
-        <!-- ======================================
-             DISCRETE STRUCTURES
-        ======================================= -->
-
-        <section
-            id="concepts"
-            class="content-section"
-        >
-
-            <div class="section-header">
-
-                <div>
-
-                    <h2>
-                        Discrete Structures Concepts
-                    </h2>
-
-                    <p>
-                        Mathematical concepts implemented in this system.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="concept-grid">
-
-
-                <div class="concept-card">
-
-                    <i class="fa-solid fa-shapes"></i>
-
-                    <h3>Sets</h3>
-
-                    <p>
-                        Roles and facilities are represented
-                        using mathematical sets.
-                    </p>
+                    </div>
 
                 </div>
 
 
-                <div class="concept-card">
+                <!-- BOOLEAN LOGIC -->
 
-                    <i class="fa-solid fa-link"></i>
+                <div class="logic-section">
 
-                    <h3>Relations</h3>
+                    <h3>
+                        Propositional Logic
+                    </h3>
 
-                    <p>
-                        Role-facility authorization is represented
-                        using ordered pairs.
-                    </p>
-
-                </div>
-
-
-                <div class="concept-card">
-
-                    <i class="fa-solid fa-function"></i>
-
-                    <h3>Functions</h3>
-
-                    <p>
-                        Functions map users to roles and
-                        facilities to matrix positions.
-                    </p>
+                    <div
+                        id="logicValues"
+                        class="logic-values"
+                    >
+                    </div>
 
                 </div>
 
 
-                <div class="concept-card">
+                <!-- BOOLEAN EXPRESSION -->
 
-                    <i class="fa-solid fa-calculator"></i>
+                <div class="logic-section">
 
-                    <h3>Number Theory</h3>
+                    <h3>
+                        Boolean Expression
+                    </h3>
 
-                    <p>
-                        Modular arithmetic is used for
-                        password checksum demonstration.
-                    </p>
+                    <div class="logic-formula">
 
-                </div>
+                        P ∧ Q ∧ R ∧ S ∧ T
 
-
-                <div class="concept-card">
-
-                    <i class="fa-solid fa-code-branch"></i>
-
-                    <h3>Logic</h3>
-
-                    <p>
-                        Propositional logic determines whether
-                        login and access conditions are true.
-                    </p>
+                    </div>
 
                 </div>
 
 
-                <div class="concept-card">
+                <!-- PREDICATE LOGIC -->
 
-                    <i class="fa-solid fa-table"></i>
+                <div class="logic-section">
 
-                    <h3>Matrices</h3>
+                    <h3>
+                        Predicate Logic
+                    </h3>
 
-                    <p>
-                        The access matrix stores allowed
-                        and denied permissions.
-                    </p>
+                    <div
+                        id="predicateResult"
+                        class="info-result"
+                    >
+                    </div>
 
                 </div>
+
+
+                <!-- MATRIX -->
+
+                <div class="logic-section">
+
+                    <h3>
+                        Access Matrix
+                    </h3>
+
+                    <div
+                        id="matrixResult"
+                        class="matrix-result"
+                    >
+                    </div>
+
+                </div>
+
+
+                <!-- NUMBER THEORY -->
+
+                <div class="logic-section">
+
+                    <h3>
+                        Modular Arithmetic
+                    </h3>
+
+                    <div
+                        id="numberTheory"
+                        class="info-result"
+                    >
+                    </div>
+
+                </div>
+
+
+                <!-- EXPLANATION -->
+
+                <div
+                    id="proofBox"
+                    class="proof-box"
+                >
+                </div>
+
 
             </div>
 
@@ -1552,140 +410,319 @@
 
     </main>
 
-</div>
+
+    <!-- ==================================================
+         DISCRETE STRUCTURES CONCEPTS
+    =================================================== -->
+
+    <section class="concept-section">
 
 
+        <div class="concept-heading">
 
-<!-- ======================================
-     ADD USER MODAL
-====================================== -->
+            <span>
+                MATHEMATICAL FOUNDATION
+            </span>
 
-{% if user.role == "Admin" %}
+            <h2>
+                Discrete Structures Concepts Used
+            </h2>
 
-<div
-    id="addUserModal"
-    class="modal"
->
-
-    <div class="modal-content">
-
-        <button
-            class="close-modal"
-            onclick="closeAddUser()"
-        >
-
-            <i class="fa-solid fa-xmark"></i>
-
-        </button>
+        </div>
 
 
-        <h2>
-            Add New User
-        </h2>
+        <div class="concept-grid">
 
 
-        <form
-            action="/add-user"
-            method="POST"
-        >
+            <div class="concept-card">
 
-            <div class="input-group">
+                <div class="concept-symbol">
+                    { }
+                </div>
 
-                <label>Username</label>
+                <h3>
+                    Sets
+                </h3>
 
-                <input
-                    type="text"
-                    name="username"
-                    required
-                >
+                <p>
+                    Used to classify user types and
+                    available facilities.
+                </p>
 
             </div>
 
 
-            <div class="input-group">
+            <div class="concept-card">
 
-                <label>Full Name</label>
+                <div class="concept-symbol">
+                    (x, y)
+                </div>
 
-                <input
-                    type="text"
-                    name="name"
-                    required
-                >
+                <h3>
+                    Relations
+                </h3>
 
-            </div>
-
-
-            <div class="input-group">
-
-                <label>Password</label>
-
-                <input
-                    type="password"
-                    name="password"
-                    required
-                >
+                <p>
+                    Ordered pairs determine valid
+                    relationships between users
+                    and facilities.
+                </p>
 
             </div>
 
 
-            <div class="input-group">
+            <div class="concept-card">
 
-                <label>ID Number</label>
+                <div class="concept-symbol">
+                    P ∧ Q
+                </div>
 
-                <input
-                    type="text"
-                    name="id"
-                    required
-                >
+                <h3>
+                    Boolean Logic
+                </h3>
+
+                <p>
+                    Boolean expressions determine
+                    whether all required access
+                    conditions are true.
+                </p>
 
             </div>
 
 
-            <div class="input-group">
+            <div class="concept-card">
 
-                <label>Role</label>
+                <div class="concept-symbol">
+                    A(x,y)
+                </div>
 
-                <select
-                    name="role"
-                    required
-                >
+                <h3>
+                    Predicate Logic
+                </h3>
 
-                    <option value="Student">
-                        Student
-                    </option>
+                <p>
+                    A predicate determines whether
+                    a user is allowed to access
+                    a specific facility.
+                </p>
 
-                    <option value="Staff">
-                        Staff
-                    </option>
+            </div>
 
-                </select>
+
+            <div class="concept-card">
+
+                <div class="concept-symbol">
+                    0 / 1
+                </div>
+
+                <h3>
+                    Matrix
+                </h3>
+
+                <p>
+                    A binary access matrix stores
+                    permissions using 1 for allowed
+                    and 0 for denied.
+                </p>
+
+            </div>
+
+
+            <div class="concept-card">
+
+                <div class="concept-symbol">
+                    mod
+                </div>
+
+                <h3>
+                    Number Theory
+                </h3>
+
+                <p>
+                    Modular arithmetic generates
+                    a reference code for each
+                    facility access request.
+                </p>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- ==================================================
+         ACCESS MATRIX
+    =================================================== -->
+
+    <section class="matrix-section">
+
+
+        <div class="section-title">
+
+            <div class="number-circle purple">
+                03
+            </div>
+
+            <div>
+
+                <h2>
+                    Access Permission Matrix
+                </h2>
+
+                <p>
+                    1 = Allowed | 0 = Denied
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            User Type
+                        </th>
+
+                        {% for facility in facilities %}
+
+                        <th>
+                            {{ facility }}
+                        </th>
+
+                        {% endfor %}
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for user in user_types %}
+
+                    <tr>
+
+                        <td class="role-name">
+                            {{ user }}
+                        </td>
+
+                        {% for facility in facilities %}
+
+                        <td>
+
+                            {% if access_matrix[user][facility] == 1 %}
+
+                            <span class="allowed">
+                                1
+                            </span>
+
+                            {% else %}
+
+                            <span class="denied">
+                                0
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==================================================
+         ACCESS HISTORY
+    =================================================== -->
+
+    <section class="history-section">
+
+
+        <div class="history-header">
+
+            <div>
+
+                <span class="label">
+                    DATA MANAGEMENT
+                </span>
+
+                <h2>
+                    Access Records
+                </h2>
 
             </div>
 
 
             <button
-                type="submit"
-                class="primary-btn"
+                id="clearRecords"
+                class="clear-button"
             >
 
-                Add User
+                Clear Records
 
             </button>
 
-        </form>
+        </div>
 
-    </div>
+
+        <div
+            id="historyList"
+            class="history-list"
+        >
+
+            <div class="no-history">
+
+                No access records yet.
+
+            </div>
+
+        </div>
+
+
+    </section>
+
+
+    <!-- ==================================================
+         FOOTER
+    =================================================== -->
+
+    <footer>
+
+        <p>
+            Logic-Based Student Access and Data Management System
+        </p>
+
+        <span>
+            Discrete Structures • Midterm Project
+        </span>
+
+    </footer>
+
 
 </div>
 
-{% endif %}
-
-
-{% endif %}
-
 
 <script
-    src="{{ url_for('static', filename='js/script.js') }}"
+    src="{{ url_for('static', filename='script.js') }}"
 ></script>
 
 
