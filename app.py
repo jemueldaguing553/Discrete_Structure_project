@@ -1,444 +1,343 @@
-from flask import Flask, render_template, request, redirect, url_for, session, jsonify, flash
+from flask import Flask, render_template, request, jsonify
 
 app = Flask(__name__)
-app.secret_key = "student_access_system_secret_key"
 
 
 # ============================================================
-# LOGIN-BASED STUDENT ACCESS AND DATA MANAGEMENT SYSTEM
+# SETS
 # ============================================================
+
+USER_TYPES = {
+    "Student",
+    "Faculty",
+    "Staff",
+    "Visitor",
+    "Authorized User",
+    "Restricted User"
+}
+
+FACILITIES = {
+    "Library",
+    "Computer Laboratory",
+    "Faculty Room",
+    "Registrar Office",
+    "Research Room"
+}
 
 
 # ============================================================
-# 1. DATA
+# RELATION
 # ============================================================
 
-users = {
-    "admin": {
-        "name": "System Administrator",
-        "password": "admin123",
-        "id": "ADMIN001",
-        "role": "Admin"
+ACCESS_RELATION = {
+    ("Student", "Library"),
+    ("Student", "Computer Laboratory"),
+
+    ("Faculty", "Library"),
+    ("Faculty", "Computer Laboratory"),
+    ("Faculty", "Faculty Room"),
+    ("Faculty", "Registrar Office"),
+    ("Faculty", "Research Room"),
+
+    ("Staff", "Library"),
+    ("Staff", "Registrar Office"),
+
+    ("Visitor", "Library"),
+
+    ("Authorized User", "Library"),
+    ("Authorized User", "Computer Laboratory"),
+    ("Authorized User", "Research Room")
+}
+
+
+# ============================================================
+# ACCESS MATRIX
+# ============================================================
+
+ACCESS_MATRIX = {
+    "Student": {
+        "Library": 1,
+        "Computer Laboratory": 1,
+        "Faculty Room": 0,
+        "Registrar Office": 0,
+        "Research Room": 0
     },
 
-    "student1": {
-        "name": "Juan Dela Cruz",
-        "password": "student123",
-        "id": "2026001",
-        "role": "Student"
+    "Faculty": {
+        "Library": 1,
+        "Computer Laboratory": 1,
+        "Faculty Room": 1,
+        "Registrar Office": 1,
+        "Research Room": 1
     },
 
-    "staff1": {
-        "name": "Maria Santos",
-        "password": "staff123",
-        "id": "STAFF001",
-        "role": "Staff"
+    "Staff": {
+        "Library": 1,
+        "Computer Laboratory": 0,
+        "Faculty Room": 0,
+        "Registrar Office": 1,
+        "Research Room": 0
+    },
+
+    "Visitor": {
+        "Library": 1,
+        "Computer Laboratory": 0,
+        "Faculty Room": 0,
+        "Registrar Office": 0,
+        "Research Room": 0
+    },
+
+    "Authorized User": {
+        "Library": 1,
+        "Computer Laboratory": 1,
+        "Faculty Room": 0,
+        "Registrar Office": 0,
+        "Research Room": 1
+    },
+
+    "Restricted User": {
+        "Library": 0,
+        "Computer Laboratory": 0,
+        "Faculty Room": 0,
+        "Registrar Office": 0,
+        "Research Room": 0
     }
 }
 
 
 # ============================================================
-# 2. SETS
+# FACILITY CODES
+# NUMBER THEORY / MODULAR ARITHMETIC
 # ============================================================
 
-ROLES = {"Admin", "Staff", "Student"}
-
-FACILITIES = {
-    "Computer Laboratory",
-    "Library",
-    "Faculty Room",
-    "Server Room",
-    "Student Lounge"
-}
-
-
-AUTHORIZED_ROLES = {
-    "Computer Laboratory": {"Admin", "Staff", "Student"},
-    "Library": {"Admin", "Staff", "Student"},
-    "Faculty Room": {"Admin", "Staff"},
-    "Server Room": {"Admin"},
-    "Student Lounge": {"Admin", "Staff", "Student"}
+FACILITY_CODES = {
+    "Library": 101,
+    "Computer Laboratory": 102,
+    "Faculty Room": 103,
+    "Registrar Office": 104,
+    "Research Room": 105
 }
 
 
 # ============================================================
-# 3. RELATION
+# DATA RECORDS
 # ============================================================
 
-ACCESS_RELATION = set()
-
-for facility, allowed_roles in AUTHORIZED_ROLES.items():
-    for role in allowed_roles:
-        ACCESS_RELATION.add((role, facility))
+ACCESS_RECORDS = []
 
 
 # ============================================================
-# 4. FUNCTIONS
+# PREDICATE LOGIC
+# A(x, y): x is allowed to access y
 # ============================================================
 
-def get_user_role(username):
-    return users[username]["role"]
-
-
-FACILITY_INDEX = {
-    "Computer Laboratory": 0,
-    "Library": 1,
-    "Faculty Room": 2,
-    "Server Room": 3,
-    "Student Lounge": 4
-}
+def access_predicate(user_type, facility):
+    return (user_type, facility) in ACCESS_RELATION
 
 
 # ============================================================
-# 5. NUMBER THEORY
+# NUMBER THEORY
 # ============================================================
 
-def modular_checksum(text):
-    total = 0
+def calculate_reference_code(facility):
+    facility_code = FACILITY_CODES[facility]
+    reference_code = facility_code % 10
 
-    for character in text:
-        total += ord(character)
-
-    return total % 97
+    return facility_code, reference_code
 
 
 # ============================================================
-# 6. PROPOSITIONAL LOGIC
-# ============================================================
-
-def login_logic(username, password):
-
-    P = username in users
-
-    if not P:
-        return False
-
-    Q = users[username]["password"] == password
-
-    R = users[username]["role"] in ROLES
-
-    return P and Q and R
-
-
-# ============================================================
-# 7. PREDICATE LOGIC / QUANTIFIERS
-# ============================================================
-
-def exists_authorized_role(facility):
-
-    allowed_roles = AUTHORIZED_ROLES[facility]
-
-    return any(
-        role in allowed_roles
-        for role in ROLES
-    )
-
-
-def all_roles_are_valid(facility):
-
-    allowed_roles = AUTHORIZED_ROLES[facility]
-
-    return all(
-        role in ROLES
-        for role in allowed_roles
-    )
-
-
-# ============================================================
-# 8. ACCESS CONTROL MATRIX
-# ============================================================
-
-ROLE_LIST = ["Admin", "Staff", "Student"]
-
-ACCESS_MATRIX = []
-
-for role in ROLE_LIST:
-
-    row = []
-
-    for facility in FACILITY_INDEX:
-
-        if (role, facility) in ACCESS_RELATION:
-            row.append(1)
-        else:
-            row.append(0)
-
-    ACCESS_MATRIX.append(row)
-
-
-# ============================================================
-# 9. MATRIX ACCESS CHECK
-# ============================================================
-
-def matrix_access_check(role, facility):
-
-    role_index = ROLE_LIST.index(role)
-    facility_index = FACILITY_INDEX[facility]
-
-    return ACCESS_MATRIX[role_index][facility_index] == 1
-
-
-# ============================================================
-# 10. DIRECT PROOF
-# ============================================================
-
-def prove_access_rule(username, facility):
-
-    role = get_user_role(username)
-
-    user_exists = username in users
-    role_valid = role in ROLES
-    relation_exists = (role, facility) in ACCESS_RELATION
-
-    if user_exists and role_valid and relation_exists:
-        return True
-
-    return False
-
-
-# ============================================================
-# LOGIN REQUIRED
-# ============================================================
-
-def logged_in_user():
-    username = session.get("username")
-
-    if username and username in users:
-        return username
-
-    return None
-
-
-# ============================================================
-# MAIN PAGE
+# HOME PAGE
 # ============================================================
 
 @app.route("/")
-def index():
-
-    username = logged_in_user()
-
-    if username:
-
-        user = users[username]
-
-        return render_template(
-            "index.html",
-            logged_in=True,
-            username=username,
-            user=user,
-            users=users,
-            facilities=list(FACILITY_INDEX.keys()),
-            roles=ROLE_LIST,
-            matrix=ACCESS_MATRIX,
-            authorized_roles=AUTHORIZED_ROLES
-        )
+def home():
 
     return render_template(
         "index.html",
-        logged_in=False
+        user_types=sorted(USER_TYPES),
+        facilities=sorted(FACILITIES),
+        access_matrix=ACCESS_MATRIX
     )
 
 
 # ============================================================
-# REGISTER
+# EVALUATE ACCESS
 # ============================================================
 
-@app.route("/register", methods=["POST"])
-def register():
+@app.route("/evaluate", methods=["POST"])
+def evaluate():
 
-    username = request.form.get("username", "").strip()
-    name = request.form.get("name", "").strip()
-    password = request.form.get("password", "").strip()
-    user_id = request.form.get("id", "").strip()
-    role = request.form.get("role", "").strip()
+    data = request.get_json()
 
-    if username in users:
-        flash("Username already exists.", "error")
-        return redirect(url_for("index"))
+    name = data.get("name", "").strip()
+    user_type = data.get("user_type")
+    facility = data.get("facility")
+    verified = data.get("verified", False)
 
-    if role not in {"Student", "Staff"}:
-        flash("Invalid role selected.", "error")
-        return redirect(url_for("index"))
+    if not name:
+        return jsonify({
+            "error": "Please enter a user name."
+        }), 400
 
-    users[username] = {
+
+    # ========================================================
+    # PROPOSITIONAL LOGIC
+    # ========================================================
+
+    P = user_type in USER_TYPES
+    Q = facility in FACILITIES
+    R = (user_type, facility) in ACCESS_RELATION
+
+    S = False
+
+    if P and Q:
+        S = ACCESS_MATRIX[user_type][facility] == 1
+
+    T = verified
+
+
+    # ========================================================
+    # BOOLEAN EXPRESSION
+    # ACCESS = P ∧ Q ∧ R ∧ S ∧ T
+    # ========================================================
+
+    access_result = P and Q and R and S and T
+
+
+    # ========================================================
+    # PREDICATE LOGIC
+    # ========================================================
+
+    predicate_result = False
+
+    if P and Q:
+        predicate_result = access_predicate(
+            user_type,
+            facility
+        )
+
+
+    # ========================================================
+    # MATRIX VALUE
+    # ========================================================
+
+    matrix_value = 0
+
+    if P and Q:
+        matrix_value = ACCESS_MATRIX[user_type][facility]
+
+
+    # ========================================================
+    # NUMBER THEORY
+    # ========================================================
+
+    facility_code = 0
+    reference_code = 0
+
+    if Q:
+        facility_code, reference_code = (
+            calculate_reference_code(facility)
+        )
+
+
+    # ========================================================
+    # STORE ACCESS RECORD
+    # ========================================================
+
+    record = {
         "name": name,
-        "password": password,
-        "id": user_id,
-        "role": role
+        "user_type": user_type,
+        "facility": facility,
+        "access_result": access_result,
+        "reference_code": reference_code
     }
 
-    checksum = modular_checksum(password)
-
-    flash(
-        f"Registration successful! Password checksum: {checksum}",
-        "success"
-    )
-
-    return redirect(url_for("index"))
+    ACCESS_RECORDS.append(record)
 
 
-# ============================================================
-# LOGIN
-# ============================================================
+    # ========================================================
+    # FAILED CONDITIONS
+    # ========================================================
 
-@app.route("/login", methods=["POST"])
-def login():
+    failed_conditions = []
 
-    username = request.form.get("username", "").strip()
-    password = request.form.get("password", "").strip()
+    if not P:
+        failed_conditions.append(
+            "Invalid user classification"
+        )
 
-    if login_logic(username, password):
+    if not Q:
+        failed_conditions.append(
+            "Invalid facility"
+        )
 
-        session["username"] = username
+    if not R:
+        failed_conditions.append(
+            "No valid access relation exists"
+        )
 
-        flash("Login successful!", "success")
+    if not S:
+        failed_conditions.append(
+            "Access matrix denies permission"
+        )
 
-        return redirect(url_for("index"))
-
-    flash("Invalid username or password.", "error")
-
-    return redirect(url_for("index"))
-
-
-# ============================================================
-# LOGOUT
-# ============================================================
-
-@app.route("/logout")
-def logout():
-
-    session.clear()
-
-    flash("You have been logged out.", "success")
-
-    return redirect(url_for("index"))
+    if not T:
+        failed_conditions.append(
+            "User record was not manually verified"
+        )
 
 
-# ============================================================
-# ADD USER - ADMIN ONLY
-# ============================================================
-
-@app.route("/add-user", methods=["POST"])
-def add_user():
-
-    current_user = logged_in_user()
-
-    if not current_user or users[current_user]["role"] != "Admin":
-        flash("Unauthorized access.", "error")
-        return redirect(url_for("index"))
-
-    username = request.form.get("username", "").strip()
-    name = request.form.get("name", "").strip()
-    password = request.form.get("password", "").strip()
-    user_id = request.form.get("id", "").strip()
-    role = request.form.get("role", "").strip()
-
-    if username in users:
-        flash("Username already exists.", "error")
-        return redirect(url_for("index"))
-
-    if role not in {"Student", "Staff"}:
-        flash("Invalid role.", "error")
-        return redirect(url_for("index"))
-
-    users[username] = {
-        "name": name,
-        "password": password,
-        "id": user_id,
-        "role": role
-    }
-
-    flash("User added successfully.", "success")
-
-    return redirect(url_for("index"))
-
-
-# ============================================================
-# DELETE USER - ADMIN ONLY
-# ============================================================
-
-@app.route("/delete-user/<username>")
-def delete_user(username):
-
-    current_user = logged_in_user()
-
-    if not current_user or users[current_user]["role"] != "Admin":
-        flash("Unauthorized access.", "error")
-        return redirect(url_for("index"))
-
-    if username == "admin":
-        flash("Administrator cannot be deleted.", "error")
-        return redirect(url_for("index"))
-
-    if username not in users:
-        flash("User not found.", "error")
-        return redirect(url_for("index"))
-
-    del users[username]
-
-    flash("User deleted successfully.", "success")
-
-    return redirect(url_for("index"))
-
-
-# ============================================================
-# CHECK FACILITY ACCESS
-# ============================================================
-
-@app.route("/check-access", methods=["POST"])
-def check_access():
-
-    username = logged_in_user()
-
-    if not username:
-        return jsonify({
-            "success": False,
-            "message": "Please login first."
-        })
-
-    facility = request.form.get("facility")
-
-    if facility not in FACILITY_INDEX:
-        return jsonify({
-            "success": False,
-            "message": "Invalid facility."
-        })
-
-    role = get_user_role(username)
-
-    exists = exists_authorized_role(facility)
-    valid = all_roles_are_valid(facility)
-
-    relation = (role, facility) in ACCESS_RELATION
-
-    matrix_result = matrix_access_check(role, facility)
-
-    proof = prove_access_rule(username, facility)
-
-    access_granted = (
-        exists
-        and valid
-        and relation
-        and matrix_result
-        and proof
-    )
+    # ========================================================
+    # RETURN RESULT
+    # ========================================================
 
     return jsonify({
-        "success": access_granted,
-        "message": (
-            "ACCESS GRANTED"
-            if access_granted
-            else "ACCESS DENIED"
-        ),
-        "user": users[username]["name"],
-        "role": role,
+
+        "name": name,
+        "user_type": user_type,
         "facility": facility,
-        "exists": exists,
-        "valid": valid,
-        "relation": relation,
-        "matrix": matrix_result,
-        "proof": proof
+
+        "P": P,
+        "Q": Q,
+        "R": R,
+        "S": S,
+        "T": T,
+
+        "access_result": access_result,
+
+        "predicate_result": predicate_result,
+
+        "matrix_value": matrix_value,
+
+        "facility_code": facility_code,
+        "reference_code": reference_code,
+
+        "failed_conditions": failed_conditions
+    })
+
+
+# ============================================================
+# GET ACCESS HISTORY
+# ============================================================
+
+@app.route("/records")
+def get_records():
+
+    return jsonify(ACCESS_RECORDS)
+
+
+# ============================================================
+# CLEAR ACCESS HISTORY
+# ============================================================
+
+@app.route("/clear-records", methods=["POST"])
+def clear_records():
+
+    ACCESS_RECORDS.clear()
+
+    return jsonify({
+        "message": "Access records cleared successfully."
     })
 
 
