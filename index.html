@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        CC 212 | Student Access System
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+
+{% if user %}
+
+<div class="layout">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <div class="logo-box">
+                DS
+            </div>
+
+            <div>
+
+                <strong>
+                    CC 212
+                </strong>
+
+                <small>
+                    Discrete Structures
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <div class="user-box">
+
+            <div class="avatar">
+                {{ user.name[0] }}
+            </div>
+
+            <div>
+
+                <strong>
+                    {{ user.name }}
+                </strong>
+
+                <small>
+                    {{ user.role }}
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- NAVIGATION -->
+
+        <nav>
+
+            <a href="{{ url_for('dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('profile') }}">
+                My Profile
+            </a>
+
+            <a href="{{ url_for('access') }}">
+                Access Check
+            </a>
+
+            <a href="{{ url_for('matrix') }}">
+                Access Matrix
+            </a>
+
+            <a href="{{ url_for('concepts') }}">
+                DS Concepts
+            </a>
+
+
+            {% if user.role in ["Admin", "Staff"] %}
+
+            <a href="{{ url_for('users_page') }}">
+                Users
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+
+        <a
+            class="logout"
+            href="{{ url_for('logout') }}"
+        >
+            Logout
+        </a>
+
+    </aside>
+
+
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="main">
+
+
+        <header class="topbar">
+
+            <div>
+
+                <span>
+                    MIDTERM PROJECT
+                </span>
+
+                <h1>
+                    Student Access & Data Management
+                </h1>
+
+            </div>
+
+
+            <div class="role">
+                {{ user.role }}
+            </div>
+
+        </header>
+
+
+
+        {% if message %}
+
+        <div
+            class="alert
+            {% if error %}
+                error
+            {% else %}
+                success
+            {% endif %}"
+        >
+
+            {{ message }}
+
+        </div>
+
+        {% endif %}
+
+
+
+        <!-- ================= DASHBOARD ================= -->
+
+        {% if page == "dashboard" %}
+
+
+        <section class="hero">
+
+            <div>
+
+                <span class="tag">
+                    CC 212 • Discrete Structures
+                </span>
+
+                <h2>
+                    Welcome, {{ user.name }}
+                </h2>
+
+                <p>
+                    This system demonstrates discrete
+                    structures concepts through login,
+                    role-based access, facilities,
+                    and an access-control matrix.
+                </p>
+
+            </div>
+
+            <div class="symbols">
+                ∧ ∨ ∈ →
+            </div>
+
+        </section>
+
+
+
+        <section class="cards">
+
+            <div class="card">
+
+                <small>
+                    YOUR ROLE
+                </small>
+
+                <strong>
+                    {{ user.role }}
+                </strong>
+
+                <p>
+                    Admin, Staff, or Student
+                </p>
+
+            </div>
+
+
+            <div class="card">
+
+                <small>
+                    FACILITIES
+                </small>
+
+                <strong>
+                    {{ facilities|length }}
+                </strong>
+
+                <p>
+                    Controlled locations
+                </p>
+
+            </div>
+
+
+            <div class="card">
+
+                <small>
+                    LOGIC RULE
+                </small>
+
+                <strong>
+                    P ∧ Q ∧ R
+                </strong>
+
+                <p>
+                    Access condition
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <h2>
+                    Quick Facility Access
+                </h2>
+
+                <span>
+                    Matrix + Logic
+                </span>
+
+            </div>
+
+
+            <form
+                action="{{ url_for('access') }}"
+                method="POST"
+                class="inline-form"
+            >
+
+                <select
+                    name="facility"
+                    required
+                >
+
+                    <option value="">
+                        Choose a facility
+                    </option>
+
+
+                    {% for facility in facilities %}
+
+                    <option value="{{ facility }}">
+                        {{ facility }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <button type="submit">
+                    Check Access
+                </button>
+
+            </form>
+
+        </section>
+
+
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <h2>
+                    Discrete Structures Topics
+                </h2>
+
+            </div>
+
+
+            <div class="tags">
+
+                <span>
+                    Propositional Logic
+                </span>
+
+                <span>
+                    Predicate Logic
+                </span>
+
+                <span>
+                    Sets
+                </span>
+
+                <span>
+                    Relations
+                </span>
+
+                <span>
+                    Functions
+                </span>
+
+                <span>
+                    Matrices
+                </span>
+
+                <span>
+                    Modular Arithmetic
+                </span>
+
+                <span>
+                    Direct Proof
+                </span>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ================= PROFILE ================= -->
+
+        {% elif page == "profile" %}
+
+
+        <section class="panel profile">
+
+            <div class="panel-header">
+
+                <h2>
+                    My Profile
+                </h2>
+
+            </div>
+
+
+            <div class="profile-row">
+
+                <span>
+                    Username
+                </span>
+
+                <strong>
+                    {{ username }}
+                </strong>
+
+            </div>
+
+
+            <div class="profile-row">
+
+                <span>
+                    Full Name
+                </span>
+
+                <strong>
+                    {{ user.name }}
+                </strong>
+
+            </div>
+
+
+            <div class="profile-row">
+
+                <span>
+                    ID
+                </span>
+
+                <strong>
+                    {{ user.id }}
+                </strong>
+
+            </div>
+
+
+            <div class="profile-row">
+
+                <span>
+                    Role
+                </span>
+
+                <strong>
+                    {{ user.role }}
+                </strong>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ================= ACCESS CHECK ================= -->
+
+        {% elif page == "access" %}
+
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <h2>
+                    Facility Access Check
+                </h2>
+
+                <span>
+                    Logical Evaluation
+                </span>
+
+            </div>
+
+
+            <form
+                method="POST"
+                class="inline-form"
+            >
+
+                <select
+                    name="facility"
+                    required
+                >
+
+                    <option value="">
+                        Choose a facility
+                    </option>
+
+
+                    {% for facility in facilities %}
+
+                    <option
+                        value="{{ facility }}"
+                        {% if facility == selected %}
+                        selected
+                        {% endif %}
+                    >
+                        {{ facility }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <button type="submit">
+                    Evaluate
+                </button>
+
+            </form>
+
+
+
+            {% if selected %}
+
+            <div
+                class="result
+                {% if granted %}
+                    granted
+                {% else %}
+                    denied
+                {% endif %}"
+            >
+
+                <div class="result-icon">
+
+                    {% if granted %}
+                        ✓
+                    {% else %}
+                        ×
+                    {% endif %}
+
+                </div>
+
+
+                <div>
+
+                    <h2>
+
+                        {% if granted %}
+                            ACCESS GRANTED
+                        {% else %}
+                            ACCESS DENIED
+                        {% endif %}
+
+                    </h2>
+
+                    <p>
+
+                        {{ user.name }}
+
+                        • {{ user.role }}
+
+                        →
+
+                        {{ selected }}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="logic-box">
+
+                <strong>
+                    Direct Reasoning:
+                </strong>
+
+                <p>
+                    User exists AND the role is valid
+                    AND the role-facility relation exists.
+                </p>
+
+                <p>
+                    The access matrix must also contain
+                    <strong>1</strong>.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+
+        <!-- ================= MATRIX ================= -->
+
+        {% elif page == "matrix" %}
+
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <h2>
+                    Access Control Matrix
+                </h2>
+
+                <span>
+                    1 = Allowed | 0 = Denied
+                </span>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Role
+                            </th>
+
+
+                            {% for facility in facilities %}
+
+                            <th>
+                                {{ facility }}
+                            </th>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+
+                        {% for role, row in matrix %}
+
+                        <tr>
+
+                            <th>
+                                {{ role }}
+                            </th>
+
+
+                            {% for value in row %}
+
+                            <td
+                                class="
+                                {% if value == 1 %}
+                                    allowed
+                                {% else %}
+                                    denied-cell
+                                {% endif %}
+                                "
+                            >
+
+                                {{ value }}
+
+                            </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        {% endfor %}
+
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ================= CONCEPTS ================= -->
+
+        {% elif page == "concepts" %}
+
+
+        <section class="concept-grid">
+
+
+            <div class="panel">
+
+                <h2>
+                    Sets
+                </h2>
+
+                <p>
+                    Roles and facilities are represented
+                    as sets in the system.
+                </p>
+
+                <p>
+                    Roles:
+                    {{ concepts.roles|join(", ") }}
+                </p>
+
+            </div>
+
+
+
+            <div class="panel">
+
+                <h2>
+                    Relations
+                </h2>
+
+                <p>
+                    Ordered pairs
+                    (role, facility)
+                    represent authorized access.
+                </p>
+
+            </div>
+
+
+
+            <div class="panel">
+
+                <h2>
+                    Functions
+                </h2>
+
+                <p>
+                    The system demonstrates:
+                </p>
+
+                <strong>
+                    User → Role
+                </strong>
+
+            </div>
+
+
+
+            <div class="panel">
+
+                <h2>
+                    Predicate Logic
+                </h2>
+
+                <p>
+                    EXISTS checks whether at least one
+                    authorized role exists.
+                </p>
+
+                <p>
+                    FOR ALL checks whether listed roles
+                    are valid.
+                </p>
+
+            </div>
+
+
+
+            <div class="panel">
+
+                <h2>
+                    Number Theory
+                </h2>
+
+                <p>
+                    Modular arithmetic is demonstrated
+                    using a checksum.
+                </p>
+
+                <strong>
+                    Modulo 97
+                </strong>
+
+            </div>
+
+
+
+            <div class="panel">
+
+                <h2>
+                    Propositional Logic
+                </h2>
+
+                <p>
+                    {{ concepts.logic }}
+                </p>
+
+            </div>
+
+
+
+            <div class="panel">
+
+                <h2>
+                    Matrices
+                </h2>
+
+                <p>
+                    Rows represent roles.
+                    Columns represent facilities.
+                </p>
+
+                <p>
+                    1 = access allowed
+                    <br>
+                    0 = access denied
+                </p>
+
+            </div>
+
+
+
+            <div class="panel">
+
+                <h2>
+                    Direct Proof
+                </h2>
+
+                <p>
+                    If all required conditions are true,
+                    the system grants access.
+                </p>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- ================= USERS ================= -->
+
+        {% elif page == "users" %}
+
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <h2>
+                    User Management
+                </h2>
+
+                <span>
+                    {{ user.role }}
+                </span>
+
+            </div>
+
+
+            <form
+                method="POST"
+                action="{{ url_for('search') }}"
+                class="inline-form"
+            >
+
+                <input
+                    type="text"
+                    name="keyword"
+                    placeholder="Search username, name, ID, or role"
+                >
+
+                <button type="submit">
+                    Search
+                </button>
+
+            </form>
+
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Username
+                            </th>
+
+                            <th>
+                                Name
+                            </th>
+
+                            <th>
+                                ID
+                            </th>
+
+                            <th>
+                                Role
+                            </th>
+
+
+                            {% if user.role == "Admin" %}
+
+                            <th>
+                                Action
+                            </th>
+
+                            {% endif %}
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+
+                    {% for username, account in all_users.items() %}
+
+                    <tr>
+
+                        <td>
+                            {{ username }}
+                        </td>
+
+                        <td>
+                            {{ account.name }}
+                        </td>
+
+                        <td>
+                            {{ account.id }}
+                        </td>
+
+                        <td>
+                            {{ account.role }}
+                        </td>
+
+
+                        {% if user.role == "Admin" %}
+
+                        <td>
+
+                            {% if username != "admin" %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('delete', username=username) }}"
+                            >
+
+                                <button class="danger">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                            {% else %}
+
+                            Protected
+
+                            {% endif %}
+
+                        </td>
+
+                        {% endif %}
+
+                    </tr>
+
+                    {% endfor %}
+
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        {% endif %}
+
+
+    </main>
+
+</div>
+
+
+{% else %}
+
+
+<!-- ================= LOGIN ================= -->
+
+<div class="login-page">
+
+    <section class="login-card">
+
+        <div class="login-logo">
+
+            <div class="logo-box">
+                DS
+            </div>
+
+        </div>
+
+
+        <h1>
+            CC 212
+        </h1>
+
+        <h2>
+            Student Access System
+        </h2>
+
+        <p>
+            Login-Based Student Access and
+            Data Management System
+        </p>
+
+
+
+        {% if message %}
+
+        <div
+            class="alert
+            {% if error %}
+                error
+            {% else %}
+                success
+            {% endif %}"
+        >
+
+            {{ message }}
+
+        </div>
+
+        {% endif %}
+
+
+
+        <form
+            method="POST"
+            action="{{ url_for('login') }}"
+            class="login-form"
+        >
+
+            <label>
+                Username
+            </label>
+
+            <input
+                type="text"
+                name="username"
+                placeholder="Enter username"
+                required
+            >
+
+
+            <label>
+                Password
+            </label>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter password"
+                required
+            >
+
+
+            <button type="submit">
+                Login
+            </button>
+
+        </form>
+
+
+
+        <details>
+
+            <summary>
+                Register a new account
+            </summary>
+
+
+            <form
+                method="POST"
+                action="{{ url_for('register') }}"
+                class="register-form"
+            >
+
+                <input
+                    name="username"
+                    placeholder="Username"
+                    required
+                >
+
+                <input
+                    name="name"
+                    placeholder="Full name"
+                    required
+                >
+
+                <input
+                    name="password"
+                    type="password"
+                    placeholder="Password"
+          
